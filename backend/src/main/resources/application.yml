@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: ev-charging-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/ev_charging}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  carbon-api:
+    base-url: ${APP_CARBON_API_BASE_URL:https://api.carbonintensity.org.uk}
+  cache:
+    forecast-ttl-minutes: ${APP_CACHE_FORECAST_TTL_MINUTES:15}
