@@ -1,0 +1,114 @@
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import ChargerCalendarGrid from '../components/ChargerCalendarGrid.vue'
+import { i18n, setAppLocale } from '../i18n'
+import type { Charger, Reservation } from '../types/api'
+
+const chargers: Charger[] = [
+  {
+    id: 'c1',
+    code: 'CHG-01',
+    name: 'Bay #1',
+    location: 'London',
+    powerKw: 150,
+    connectorType: 'CCS2',
+  },
+  {
+    id: 'c2',
+    code: 'CHG-02',
+    name: 'Bay #2',
+    location: 'London',
+    powerKw: 50,
+    connectorType: 'CCS2',
+  },
+  {
+    id: 'c3',
+    code: 'CHG-03',
+    name: 'Bay #3',
+    location: 'Manchester',
+    powerKw: 22,
+    connectorType: 'Type 2',
+  },
+  {
+    id: 'c4',
+    code: 'CHG-04',
+    name: 'Bay #4',
+    location: 'Bristol',
+    powerKw: 150,
+    connectorType: 'CCS2',
+  },
+]
+
+const reservations: Reservation[] = [
+  {
+    id: 'r1',
+    chargerId: 'c1',
+    chargerCode: 'CHG-01',
+    chargerName: 'Bay #1',
+    chargerLocation: 'London',
+    chargerPowerKw: 150,
+    chargerConnectorType: 'CCS2',
+    startTime: '2099-06-15T10:00:00Z',
+    endTime: '2099-06-15T12:00:00Z',
+    durationHours: 2,
+    status: 'ACTIVE',
+    isMine: true,
+    createdAt: '2099-06-14T10:00:00Z',
+    cancelledAt: null,
+  },
+  {
+    id: 'r2',
+    chargerId: 'c2',
+    chargerCode: 'CHG-02',
+    chargerName: 'Bay #2',
+    chargerLocation: 'London',
+    chargerPowerKw: 50,
+    chargerConnectorType: 'CCS2',
+    startTime: '2099-06-14T23:00:00Z',
+    endTime: '2099-06-15T02:00:00Z',
+    durationHours: 3,
+    status: 'ACTIVE',
+    isMine: false,
+    createdAt: '2099-06-14T10:00:00Z',
+    cancelledAt: null,
+  },
+]
+
+describe('ChargerCalendarGrid', () => {
+  beforeEach(() => {
+    setAppLocale('en')
+  })
+
+  it('renders 4 chargers, distinguishes own vs occupied midnight-crossing slots, and emits selectSlot', async () => {
+    const wrapper = mount(ChargerCalendarGrid, {
+      global: { plugins: [i18n] },
+      props: {
+        chargers,
+        reservations,
+        selectedDate: '2099-06-15',
+        timezone: 'UTC',
+        loading: false,
+        cancellingId: null,
+      },
+    })
+
+    for (const ch of chargers) {
+      expect(wrapper.text()).toContain(ch.code)
+    }
+    expect(wrapper.text()).toContain('Your booking')
+    expect(wrapper.text()).toContain('Occupied')
+
+    // Only own booking gets a Cancel button
+    const cancelButtons = wrapper.findAll('button').filter((b) => b.text().includes('Cancel'))
+    expect(cancelButtons).toHaveLength(1)
+
+    await wrapper.find('[data-testid="slot-CHG-03-14:30"]').trigger('click')
+    expect(wrapper.emitted('selectSlot')?.[0]).toEqual([
+      {
+        chargerId: 'c3',
+        dateIso: '2099-06-15',
+        hhmm: '14:30',
+      },
+    ])
+  })
+})
