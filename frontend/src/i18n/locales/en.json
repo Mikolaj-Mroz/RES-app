@@ -64,7 +64,13 @@
     "exportIcs": "Export .ics",
     "exportCsv": "Export CSV",
     "statusActive": "Active",
-    "statusCancelled": "Cancelled"
+    "statusCancelled": "Cancelled",
+    "clickSlotHint": "Click any free future slot on the grid to pre-fill charger & time",
+    "downloadIcsItem": "Add to calendar (.ics)",
+    "cancelling": "Cancelling…",
+    "estimatedEnd": "Ends at",
+    "loadingChargers": "Loading chargers…",
+    "loadingCalendar": "Refreshing schedule…"
   },
   "fuels": {
     "wind": "Wind",

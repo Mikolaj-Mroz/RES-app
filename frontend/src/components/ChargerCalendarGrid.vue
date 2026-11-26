@@ -1,0 +1,287 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { CalendarDays, ChevronLeft, ChevronRight, Lock, X } from 'lucide-vue-next'
+import type { Charger, Reservation } from '../types/api'
+import {
+  addDaysToDateIso,
+  formatLocalDateLabel,
+  formatSlotTime,
+  HALF_HOUR_OPTIONS,
+  toLocalDateKey,
+  zonedLocalToUtcMs,
+} from '../utils/time'
+
+const ROW_HEIGHT = 36
+
+const props = defineProps<{
+  chargers: Charger[]
+  reservations: Reservation[]
+  selectedDate: string
+  timezone: string
+  loading: boolean
+  cancellingId: string | null
+}>()
+
+const emit = defineEmits<{
+  'update:selectedDate': [dateIso: string]
+  selectSlot: [payload: { chargerId: string; dateIso: string; hhmm: string }]
+  cancelReservation: [reservationId: string]
+}>()
+
+const { t, locale } = useI18n()
+const gridScrollRef = ref<HTMLElement | null>(null)
+
+const dayBounds = computed(() => {
+  const startMs = zonedLocalToUtcMs(props.selectedDate, '00:00', props.timezone)
+  const endMs = zonedLocalToUtcMs(addDaysToDateIso(props.selectedDate, 1), '00:00', props.timezone)
+  return { startMs, endMs }
+})
+
+const nowLineTopPx = computed(() => {
+  const now = Date.now()
+  if (now < dayBounds.value.startMs || now >= dayBounds.value.endMs) return null
+  return ((now - dayBounds.value.startMs) / 1_800_000) * ROW_HEIGHT
+})
+
+interface PositionedBooking {
+  reservation: Reservation
+  topPx: number
+  heightPx: number
+  timeLabel: string
+}
+
+const bookingsByCharger = computed(() => {
+  const map: Record<string, PositionedBooking[]> = {}
+  for (const ch of props.chargers) {
+    map[ch.id] = []
+  }
+
+  for (const res of props.reservations) {
+    if (res.status !== 'ACTIVE') continue
+    const list = map[res.chargerId]
+    if (!list) continue
+
+    const resStart = Date.parse(res.startTime)
+    const resEnd = Date.parse(res.endTime)
+    const clippedStart = Math.max(resStart, dayBounds.value.startMs)
+    const clippedEnd = Math.min(resEnd, dayBounds.value.endMs)
+    if (clippedEnd <= clippedStart) continue
+
+    const topPx = ((clippedStart - dayBounds.value.startMs) / 1_800_000) * ROW_HEIGHT + 2
+    const heightPx = Math.max(26, ((clippedEnd - clippedStart) / 1_800_000) * ROW_HEIGHT - 4)
+    const timeLabel = `${formatSlotTime(res.startTime, locale.value, props.timezone)}–${formatSlotTime(
+      res.endTime,
+      locale.value,
+      props.timezone
+    )}`
+
+    list.push({ reservation: res, topPx, heightPx, timeLabel })
+  }
+  return map
+})
+
+function isSlotInPast(hhmm: string): boolean {
+  return zonedLocalToUtcMs(props.selectedDate, hhmm, props.timezone) <= Date.now()
+}
+
+function goToday(): void {
+  emit('update:selectedDate', toLocalDateKey(new Date().toISOString(), props.timezone))
+}
+
+function shiftDate(deltaDays: number): void {
+  emit('update:selectedDate', addDaysToDateIso(props.selectedDate, deltaDays))
+}
+
+onMounted(() => {
+  gridScrollRef.value?.scrollTo?.({ top: 15 * ROW_HEIGHT })
+})
+</script>
+
+<template>
+  <section
+    class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 dark:border-slate-800">
+      <div class="space-y-0.5">
+        <div class="flex items-center gap-2">
+          <CalendarDays class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">
+            {{ t('reservations.calendarTitle') }}
+          </h3>
+          <span v-if="loading" class="text-xs text-slate-400">
+            {{ t('reservations.loadingCalendar') }}
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          {{ t('reservations.clickSlotHint') }}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="mr-2 flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-xs bg-emerald-500" />
+            {{ t('reservations.yours') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-xs bg-slate-400 dark:bg-slate-600" />
+            {{ t('reservations.occupied') }}
+          </span>
+        </div>
+
+        <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-950">
+          <button
+            type="button"
+            class="rounded-lg p-1.5 text-slate-600 transition hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+            :aria-label="t('reservations.prevDay')"
+            @click="shiftDate(-1)"
+          >
+            <ChevronLeft class="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800"
+            @click="goToday"
+          >
+            {{ t('reservations.today') }}
+          </button>
+          <button
+            type="button"
+            class="rounded-lg p-1.5 text-slate-600 transition hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+            :aria-label="t('reservations.nextDay')"
+            @click="shiftDate(1)"
+          >
+            <ChevronRight class="h-4 w-4" />
+          </button>
+        </div>
+
+        <input
+          :value="selectedDate"
+          type="date"
+          class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+          :aria-label="t('reservations.dateLabel')"
+          @input="emit('update:selectedDate', ($event.target as HTMLInputElement).value)"
+        />
+        <span class="hidden text-xs font-semibold text-slate-500 xl:inline dark:text-slate-400">
+          {{ formatLocalDateLabel(selectedDate, locale) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <div class="min-w-[720px]">
+        <!-- Charger column headers -->
+        <div
+          class="grid border-b border-slate-200 bg-slate-50/90 dark:border-slate-800 dark:bg-slate-950/70"
+          :style="{ gridTemplateColumns: `64px repeat(${Math.max(chargers.length, 1)}, minmax(0, 1fr))` }"
+        >
+          <div class="border-r border-slate-200 p-2 text-center text-[11px] font-semibold text-slate-400 dark:border-slate-800">
+            {{ timezone.split('/').pop()?.replace('_', ' ') }}
+          </div>
+          <div
+            v-for="ch in chargers"
+            :key="ch.id"
+            class="border-r border-slate-200 px-3 py-2.5 last:border-r-0 dark:border-slate-800"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                {{ ch.code }}
+              </span>
+              <span class="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                {{ ch.powerKw }} kW · {{ ch.connectorType }}
+              </span>
+            </div>
+            <p class="truncate text-xs font-semibold text-slate-900 dark:text-white">{{ ch.name }}</p>
+            <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ ch.location }}</p>
+          </div>
+        </div>
+
+        <!-- Scrollable 48 half-hour slots -->
+        <div ref="gridScrollRef" class="max-h-[520px] overflow-y-auto">
+          <div
+            class="relative grid"
+            :style="{
+              gridTemplateColumns: `64px repeat(${Math.max(chargers.length, 1)}, minmax(0, 1fr))`,
+              height: `${48 * ROW_HEIGHT}px`,
+            }"
+          >
+            <!-- Time axis -->
+            <div class="border-r border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-950/40">
+              <div
+                v-for="slot in HALF_HOUR_OPTIONS"
+                :key="slot"
+                class="flex items-start justify-end border-b border-slate-100 pr-2 pt-1 font-mono text-[11px] dark:border-slate-800/70"
+                :class="slot.endsWith(':00') ? 'font-semibold text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-600'"
+                :style="{ height: `${ROW_HEIGHT}px` }"
+              >
+                {{ slot.endsWith(':00') ? slot : '' }}
+              </div>
+            </div>
+
+            <!-- Charger columns -->
+            <div
+              v-for="ch in chargers"
+              :key="ch.id"
+              class="relative border-r border-slate-200 last:border-r-0 dark:border-slate-800"
+            >
+              <button
+                v-for="slot in HALF_HOUR_OPTIONS"
+                :key="slot"
+                type="button"
+                :data-testid="`slot-${ch.code}-${slot}`"
+                :disabled="isSlotInPast(slot)"
+                class="block w-full border-b border-slate-100 text-left transition dark:border-slate-800/70"
+                :class="
+                  isSlotInPast(slot)
+                    ? 'cursor-not-allowed bg-slate-100/60 dark:bg-slate-900/80'
+                    : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
+                "
+                :style="{ height: `${ROW_HEIGHT}px` }"
+                @click="emit('selectSlot', { chargerId: ch.id, dateIso: selectedDate, hhmm: slot })"
+              />
+
+              <!-- Active reservation blocks -->
+              <div
+                v-for="item in bookingsByCharger[ch.id] ?? []"
+                :key="item.reservation.id"
+                class="absolute inset-x-1 z-10 flex flex-col justify-between overflow-hidden rounded-lg border px-2 py-1 text-xs shadow-xs"
+                :class="
+                  item.reservation.isMine
+                    ? 'border-emerald-500 bg-emerald-100/95 text-emerald-950 dark:border-emerald-500/80 dark:bg-emerald-950/90 dark:text-emerald-100'
+                    : 'border-slate-300 bg-slate-200/90 text-slate-700 dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-300'
+                "
+                :style="{ top: `${item.topPx}px`, height: `${item.heightPx}px` }"
+              >
+                <div class="flex items-start justify-between gap-1">
+                  <span class="inline-flex items-center gap-1 truncate font-semibold">
+                    <Lock v-if="!item.reservation.isMine" class="h-3 w-3 shrink-0 opacity-75" />
+                    {{ item.reservation.isMine ? t('reservations.yours') : t('reservations.occupied') }}
+                  </span>
+                  <button
+                    v-if="item.reservation.isMine"
+                    type="button"
+                    :disabled="cancellingId === item.reservation.id"
+                    class="inline-flex shrink-0 items-center gap-0.5 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-slate-900/80 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                    @click.stop="emit('cancelReservation', item.reservation.id)"
+                  >
+                    <X class="h-3 w-3" />
+                    {{ t('reservations.cancel') }}
+                  </button>
+                </div>
+                <span class="font-mono text-[11px] opacity-85">{{ item.timeLabel }}</span>
+              </div>
+            </div>
+
+            <!-- Current local time indicator -->
+            <div
+              v-if="nowLineTopPx !== null"
+              class="pointer-events-none absolute right-0 left-16 z-20 border-t-2 border-rose-500"
+              :style="{ top: `${nowLineTopPx}px` }"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>

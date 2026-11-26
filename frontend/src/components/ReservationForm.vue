@@ -1,0 +1,255 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { AlertCircle, CheckCircle2, PlugZap } from 'lucide-vue-next'
+import { ApiRequestError, createReservation } from '../api/client'
+import type { Charger, Reservation } from '../types/api'
+import {
+  formatSlotDateTime,
+  HALF_HOUR_OPTIONS,
+  instantToLocalDateAndSlot,
+  nextUpcomingLocalSlot,
+  zonedLocalToUtcMs,
+} from '../utils/time'
+
+export interface OptimalPrefillPayload {
+  seq: number
+  startTime: string
+  durationHours: number
+}
+
+export interface CalendarSlotPayload {
+  seq: number
+  chargerId: string
+  dateIso: string
+  hhmm: string
+}
+
+const props = defineProps<{
+  chargers: Charger[]
+  timezone: string
+  optimalPrefill: OptimalPrefillPayload | null
+  calendarSlotSelection: CalendarSlotPayload | null
+}>()
+
+const emit = defineEmits<{
+  created: [reservation: Reservation]
+}>()
+
+const { t, locale } = useI18n()
+
+const initialSlot = nextUpcomingLocalSlot(Date.now(), props.timezone)
+const selectedChargerId = ref<string>('')
+const dateIso = ref<string>(initialSlot.dateIso)
+const hhmm = ref<string>(initialSlot.hhmm)
+const durationHours = ref<number>(2)
+
+const submitting = ref<boolean>(false)
+const formErrorKey = ref<string | null>(null)
+const formCustomError = ref<string | null>(null)
+const confirmedReservation = ref<Reservation | null>(null)
+
+const durations = [1, 2, 3, 4, 5, 6]
+
+watch(
+  () => props.chargers,
+  (list) => {
+    if (!selectedChargerId.value && list.length > 0) {
+      selectedChargerId.value = list[0].id
+    }
+  },
+  { immediate: true }
+)
+
+watch(
+  () => props.optimalPrefill,
+  (prefill) => {
+    if (!prefill) return
+    const local = instantToLocalDateAndSlot(prefill.startTime, props.timezone)
+    dateIso.value = local.dateIso
+    hhmm.value = local.hhmm
+    durationHours.value = prefill.durationHours
+    formErrorKey.value = null
+    formCustomError.value = null
+    confirmedReservation.value = null
+  }
+)
+
+watch(
+  () => props.calendarSlotSelection,
+  (slot) => {
+    if (!slot) return
+    selectedChargerId.value = slot.chargerId
+    dateIso.value = slot.dateIso
+    hhmm.value = slot.hhmm
+    formErrorKey.value = null
+    formCustomError.value = null
+    confirmedReservation.value = null
+  }
+)
+
+const computedRange = computed(() => {
+  if (!dateIso.value || !hhmm.value) return null
+  const startMs = zonedLocalToUtcMs(dateIso.value, hhmm.value, props.timezone)
+  const endMs = startMs + durationHours.value * 3_600_000
+  return { startMs, endMs }
+})
+
+const formattedEndPreview = computed(() => {
+  if (!computedRange.value) return '—'
+  return formatSlotDateTime(
+    new Date(computedRange.value.endMs).toISOString(),
+    locale.value,
+    props.timezone
+  )
+})
+
+async function handleSubmit(): Promise<void> {
+  if (!selectedChargerId.value || !computedRange.value) return
+  formErrorKey.value = null
+  formCustomError.value = null
+  confirmedReservation.value = null
+
+  if (computedRange.value.startMs <= Date.now()) {
+    formCustomError.value = t('reservations.pastSlotError')
+    return
+  }
+
+  submitting.value = true
+  try {
+    const created = await createReservation({
+      chargerId: selectedChargerId.value,
+      startTime: new Date(computedRange.value.startMs).toISOString(),
+      durationHours: durationHours.value,
+    })
+    confirmedReservation.value = created
+    emit('created', created)
+  } catch (err) {
+    if (err instanceof ApiRequestError) {
+      formErrorKey.value = err.code
+    } else {
+      formErrorKey.value = 'NETWORK_ERROR'
+    }
+  } finally {
+    submitting.value = false
+  }
+}
+</script>
+
+<template>
+  <form
+    class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+    @submit.prevent="handleSubmit"
+  >
+    <div class="flex items-center gap-2.5">
+      <div
+        class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+      >
+        <PlugZap class="h-5 w-5" />
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">
+        {{ t('reservations.formTitle') }}
+      </h3>
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="booking-charger" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+        {{ t('reservations.chargerLabel') }}
+      </label>
+      <select
+        id="booking-charger"
+        v-model="selectedChargerId"
+        :disabled="chargers.length === 0 || submitting"
+        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+      >
+        <option v-for="c in chargers" :key="c.id" :value="c.id">
+          {{ c.code }} · {{ c.name }} ({{ c.powerKw }} kW · {{ c.connectorType }}) — {{ c.location }}
+        </option>
+      </select>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <label for="booking-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+          {{ t('reservations.dateLabel') }}
+        </label>
+        <input
+          id="booking-date"
+          v-model="dateIso"
+          type="date"
+          required
+          :disabled="submitting"
+          class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+        />
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="booking-time" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+          {{ t('reservations.timeLabel') }}
+        </label>
+        <select
+          id="booking-time"
+          v-model="hhmm"
+          :disabled="submitting"
+          class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+        >
+          <option v-for="opt in HALF_HOUR_OPTIONS" :key="opt" :value="opt">
+            {{ opt }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="space-y-1.5">
+      <span class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+        {{ t('reservations.durationLabel') }}
+      </span>
+      <div class="grid grid-cols-6 gap-1.5">
+        <button
+          v-for="hrs in durations"
+          :key="hrs"
+          type="button"
+          class="rounded-xl border py-2 text-xs font-semibold transition"
+          :class="
+            durationHours === hrs
+              ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+          "
+          @click="durationHours = hrs"
+        >
+          {{ t('optimal.hoursShort', { n: hrs }) }}
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        {{ t('reservations.estimatedEnd') }}:
+        <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">{{ formattedEndPreview }}</span>
+      </p>
+    </div>
+
+    <div
+      v-if="formCustomError || formErrorKey"
+      role="alert"
+      class="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
+    >
+      <AlertCircle class="mt-0.5 h-4 w-4 shrink-0" />
+      <span>{{ formCustomError ?? t(`errors.${formErrorKey}`, t('errors.GENERIC')) }}</span>
+    </div>
+
+    <div
+      v-if="confirmedReservation"
+      role="status"
+      class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200"
+    >
+      <CheckCircle2 class="h-4 w-4 shrink-0" />
+      <span>{{ t('reservations.success') }} ({{ confirmedReservation.chargerCode }})</span>
+    </div>
+
+    <button
+      type="submit"
+      :disabled="submitting || !selectedChargerId"
+      class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {{ submitting ? t('reservations.submitting') : t('reservations.submit') }}
+    </button>
+  </form>
+</template>
