@@ -1,12 +1,9 @@
 package com.codibly.evcharging.config;
 
-import com.github.benmanes.caffeine.cache.Caffeine;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Arrays;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.CacheManager;
-import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -20,16 +17,6 @@ public class AppConfig {
     @Bean
     Clock clock() {
         return Clock.systemUTC();
-    }
-
-    @Bean
-    CacheManager cacheManager(
-            @Value("${app.cache.forecast-ttl-minutes:15}") long ttlMinutes) {
-        CaffeineCacheManager manager = new CaffeineCacheManager("ukGenerationForecast");
-        manager.setCaffeine(Caffeine.newBuilder()
-                .expireAfterWrite(Duration.ofMinutes(ttlMinutes))
-                .maximumSize(10));
-        return manager;
     }
 
     @Bean
