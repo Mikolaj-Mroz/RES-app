@@ -64,7 +64,13 @@
     "exportIcs": "Eksportuj .ics",
     "exportCsv": "Eksportuj CSV",
     "statusActive": "Aktywna",
-    "statusCancelled": "Anulowana"
+    "statusCancelled": "Anulowana",
+    "clickSlotHint": "Kliknij wolny przyszły slot w siatce, aby wybrać ładowarkę i godzinę",
+    "downloadIcsItem": "Dodaj do kalendarza (.ics)",
+    "cancelling": "Anulowanie…",
+    "estimatedEnd": "Koniec o",
+    "loadingChargers": "Ładowanie ładowarek…",
+    "loadingCalendar": "Odświeżanie harmonogramu…"
   },
   "fuels": {
     "wind": "Wiatr",
