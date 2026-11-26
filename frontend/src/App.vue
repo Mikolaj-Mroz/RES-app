@@ -1,19 +1,41 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ApiRequestError, fetchEnergyMix, fetchOptimalWindow } from './api/client'
+import { AlertCircle } from 'lucide-vue-next'
+import {
+  ApiRequestError,
+  cancelReservation,
+  fetchCalendarReservations,
+  fetchChargers,
+  fetchEnergyMix,
+  fetchMyReservations,
+  fetchOptimalWindow,
+} from './api/client'
 import AppHeader from './components/AppHeader.vue'
+import ChargerCalendarGrid from './components/ChargerCalendarGrid.vue'
 import CleanEnergyTrendChart from './components/CleanEnergyTrendChart.vue'
 import EnergyMixSection from './components/EnergyMixSection.vue'
+import MyReservationsList from './components/MyReservationsList.vue'
 import OptimalWindowCard from './components/OptimalWindowCard.vue'
+import ReservationForm, {
+  type CalendarSlotPayload,
+  type OptimalPrefillPayload,
+} from './components/ReservationForm.vue'
 import type {
+  Charger,
   EnergyMixResponse,
   OptimalBookingPrefill,
   OptimalWindowResponse,
+  Reservation,
 } from './types/api'
-import { formatSlotDateTime, getBrowserTimezone } from './utils/time'
+import {
+  addDaysToDateIso,
+  getBrowserTimezone,
+  toLocalDateKey,
+  zonedLocalToUtcMs,
+} from './utils/time'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const timezone = ref<string>(getBrowserTimezone())
 const energyMix = ref<EnergyMixResponse | null>(null)
@@ -25,7 +47,21 @@ const optimalWindow = ref<OptimalWindowResponse | null>(null)
 const optimalLoading = ref<boolean>(true)
 const optimalErrorCode = ref<string | null>(null)
 
-const pendingPrefill = ref<OptimalBookingPrefill | null>(null)
+const chargers = ref<Charger[]>([])
+const selectedCalendarDate = ref<string>(toLocalDateKey(new Date().toISOString(), timezone.value))
+const calendarReservations = ref<Reservation[]>([])
+const calendarLoading = ref<boolean>(true)
+
+const myReservations = ref<Reservation[]>([])
+const myLoading = ref<boolean>(true)
+const includeCancelled = ref<boolean>(false)
+const cancellingId = ref<string | null>(null)
+const reservationActionError = ref<string | null>(null)
+
+let prefillSeq = 0
+let slotSeq = 0
+const optimalPrefill = ref<OptimalPrefillPayload | null>(null)
+const calendarSlotSelection = ref<CalendarSlotPayload | null>(null)
 
 const isStale = computed(() => Boolean(energyMix.value?.staleData || optimalWindow.value?.staleData))
 
@@ -57,8 +93,56 @@ async function loadOptimalWindow(hours: number): Promise<void> {
   }
 }
 
+async function loadChargers(): Promise<void> {
+  try {
+    chargers.value = await fetchChargers()
+  } catch (err) {
+    reservationActionError.value = toErrorCode(err)
+  }
+}
+
+async function loadCalendarReservations(): Promise<void> {
+  calendarLoading.value = true
+  try {
+    const startMs = zonedLocalToUtcMs(selectedCalendarDate.value, '00:00', timezone.value)
+    const endMs = zonedLocalToUtcMs(
+      addDaysToDateIso(selectedCalendarDate.value, 1),
+      '00:00',
+      timezone.value
+    )
+    calendarReservations.value = await fetchCalendarReservations(
+      new Date(startMs).toISOString(),
+      new Date(endMs).toISOString()
+    )
+  } catch (err) {
+    reservationActionError.value = toErrorCode(err)
+  } finally {
+    calendarLoading.value = false
+  }
+}
+
+async function loadMyReservations(): Promise<void> {
+  myLoading.value = true
+  try {
+    myReservations.value = await fetchMyReservations(includeCancelled.value)
+  } catch (err) {
+    reservationActionError.value = toErrorCode(err)
+  } finally {
+    myLoading.value = false
+  }
+}
+
+async function refreshBookings(): Promise<void> {
+  await Promise.all([loadCalendarReservations(), loadMyReservations()])
+}
+
 async function refreshAll(): Promise<void> {
-  await Promise.all([loadEnergyMix(), loadOptimalWindow(selectedDuration.value)])
+  await Promise.all([
+    loadEnergyMix(),
+    loadOptimalWindow(selectedDuration.value),
+    loadChargers(),
+    refreshBookings(),
+  ])
 }
 
 function handleDurationChange(hours: number): void {
@@ -67,8 +151,48 @@ function handleDurationChange(hours: number): void {
 }
 
 function handleBookWindow(prefill: OptimalBookingPrefill): void {
-  pendingPrefill.value = prefill
+  prefillSeq += 1
+  optimalPrefill.value = { seq: prefillSeq, ...prefill }
+  const targetDate = toLocalDateKey(prefill.startTime, timezone.value)
+  if (targetDate !== selectedCalendarDate.value) {
+    selectedCalendarDate.value = targetDate
+    void loadCalendarReservations()
+  }
   document.getElementById('reservations')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function handleCalendarDateChange(dateIso: string): void {
+  if (!dateIso) return
+  selectedCalendarDate.value = dateIso
+  void loadCalendarReservations()
+}
+
+function handleSelectCalendarSlot(payload: { chargerId: string; dateIso: string; hhmm: string }): void {
+  slotSeq += 1
+  calendarSlotSelection.value = { seq: slotSeq, ...payload }
+}
+
+function handleIncludeCancelledChange(val: boolean): void {
+  includeCancelled.value = val
+  void loadMyReservations()
+}
+
+async function handleReservationCreated(): Promise<void> {
+  reservationActionError.value = null
+  await refreshBookings()
+}
+
+async function handleCancelReservation(reservationId: string): Promise<void> {
+  cancellingId.value = reservationId
+  reservationActionError.value = null
+  try {
+    await cancelReservation(reservationId)
+    await refreshBookings()
+  } catch (err) {
+    reservationActionError.value = toErrorCode(err)
+  } finally {
+    cancellingId.value = null
+  }
 }
 
 onMounted(() => {
@@ -111,30 +235,59 @@ onMounted(() => {
         @retry="loadOptimalWindow(selectedDuration)"
       />
 
-      <section
-        id="reservations"
-        class="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 dark:border-slate-700 dark:bg-slate-900/50"
-      >
-        <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          {{ t('reservations.sectionTitle') }}
-        </h2>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          {{ t('reservations.sectionSubtitle') }}
-        </p>
-        <p
-          v-if="pendingPrefill"
-          class="mt-3 inline-block rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+      <section id="reservations" class="space-y-5 pt-2">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {{ t('reservations.sectionTitle') }}
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            {{ t('reservations.sectionSubtitle') }}
+          </p>
+        </div>
+
+        <div
+          v-if="reservationActionError"
+          role="alert"
+          class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
         >
-          {{
-            t('reservations.prefillReady', {
-              start: formatSlotDateTime(pendingPrefill.startTime, locale, timezone),
-              hours: pendingPrefill.durationHours,
-            })
-          }}
-        </p>
-        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
-          {{ t('reservations.comingSoon') }}
-        </p>
+          <AlertCircle class="h-4 w-4 shrink-0" />
+          <span>{{ t(`errors.${reservationActionError}`, t('errors.GENERIC')) }}</span>
+        </div>
+
+        <div class="grid items-start gap-6 lg:grid-cols-12">
+          <div class="space-y-6 lg:col-span-5">
+            <ReservationForm
+              :chargers="chargers"
+              :timezone="timezone"
+              :optimal-prefill="optimalPrefill"
+              :calendar-slot-selection="calendarSlotSelection"
+              @created="handleReservationCreated"
+            />
+            <MyReservationsList
+              :reservations="myReservations"
+              :include-cancelled="includeCancelled"
+              :timezone="timezone"
+              :loading="myLoading"
+              :cancelling-id="cancellingId"
+              @update:include-cancelled="handleIncludeCancelledChange"
+              @cancel-reservation="handleCancelReservation"
+            />
+          </div>
+
+          <div class="lg:col-span-7">
+            <ChargerCalendarGrid
+              :chargers="chargers"
+              :reservations="calendarReservations"
+              :selected-date="selectedCalendarDate"
+              :timezone="timezone"
+              :loading="calendarLoading"
+              :cancelling-id="cancellingId"
+              @update:selected-date="handleCalendarDateChange"
+              @select-slot="handleSelectCalendarSlot"
+              @cancel-reservation="handleCancelReservation"
+            />
+          </div>
+        </div>
       </section>
     </main>
   </div>
