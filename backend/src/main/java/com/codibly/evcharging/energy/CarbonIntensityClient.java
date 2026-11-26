@@ -26,7 +26,7 @@ public class CarbonIntensityClient {
         String toParam = toUtcDate + "T00:00Z";
 
         UkGenerationResponse response = carbonApiRestClient.get()
-                .uri("/generation/{from}/{to}", fromParam, toParam)
+                .uri("/generation/" + fromParam + "/" + toParam)
                 .retrieve()
                 .body(UkGenerationResponse.class);
 
