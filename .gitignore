@@ -1,0 +1,41 @@
+# Backend (Java / Maven / Spring Boot)
+backend/target/
+*.class
+*.log
+*.jar
+*.war
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# Frontend (Node / Vue / Vite / Vitest)
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/coverage/
+*.local
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.vite/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+*.suo
+.DS_Store
+Thumbs.db
