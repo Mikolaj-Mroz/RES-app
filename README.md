@@ -7,7 +7,6 @@ EV smart charging and charger reservation app.
 - **Live App:** https://res-app-eight.vercel.app/ (Vercel)
 - **Backend API:** Render
 
----
 
 ## Running Locally
 
@@ -30,15 +29,12 @@ Open **http://localhost:5173**. Flyway runs migrations and seeds 4 chargers auto
 - **Backend (16 tests, needs Docker for Testcontainers):** `cd backend && ./mvnw test`
 - **Frontend (9 tests):** `cd frontend && npm run type-check && npm run test -- --run`
 
----
-
 ## Key Decisions
 
 - **Preventing double bookings in the database:** Besides checking overlaps in the service layer, I added a PostgreSQL `btree_gist` exclusion constraint. This guarantees two concurrent requests can't book the same charger at the same time, while back-to-back slots and re-booking after cancellation still work.
 - **Caching the UK Carbon Intensity API:** The backend caches the forecast in Caffeine for 15 minutes and keeps the last working response as a fallback if the external API fails, so bookings still work and the UI just shows a small warning.
 - **No login required for reservations:** To keep the app quick to test, each browser gets a random UUID stored in `localStorage` (`X-Client-Id`). Users can only cancel their own bookings (`403` otherwise), and the API returns `isMine` instead of exposing raw IDs.
 
----
 
 ## Testing
 
@@ -54,7 +50,6 @@ Instead of aiming for 100% coverage on trivial getters or static UI, I focused t
 - **Booking flow:** Optimal window pre-fill, blocking past times, and showing `409` conflict errors.
 - **Calendar grid:** 4-charger layout, own vs occupied midnight-crossing slots, day switcher label, live preview with conflict detection, and click-to-book.
 - **Cancel dialog & exports:** Modal open/close (`Escape`) + confirm, and `.ics` / CSV formatting.
----
 
 ## Extra Features
 
