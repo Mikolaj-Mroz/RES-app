@@ -133,7 +133,7 @@ onMounted(() => {
         <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-950">
           <button
             type="button"
-            class="rounded-lg p-1.5 text-slate-600 transition hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-300 dark:hover:bg-slate-800"
             :aria-label="t('reservations.prevDay')"
             @click="shiftDate(-1)"
           >
@@ -141,14 +141,14 @@ onMounted(() => {
           </button>
           <button
             type="button"
-            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800"
+            class="min-h-10 rounded-lg px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-200 dark:hover:bg-slate-800"
             @click="goToday"
           >
             {{ t('reservations.today') }}
           </button>
           <button
             type="button"
-            class="rounded-lg p-1.5 text-slate-600 transition hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-300 dark:hover:bg-slate-800"
             :aria-label="t('reservations.nextDay')"
             @click="shiftDate(1)"
           >
@@ -159,7 +159,7 @@ onMounted(() => {
         <input
           :value="selectedDate"
           type="date"
-          class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+          class="min-h-10 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
           :aria-label="t('reservations.dateLabel')"
           @input="emit('update:selectedDate', ($event.target as HTMLInputElement).value)"
         />
@@ -192,8 +192,12 @@ onMounted(() => {
                 {{ ch.powerKw }} kW · {{ ch.connectorType }}
               </span>
             </div>
-            <p class="truncate text-xs font-semibold text-slate-900 dark:text-white">{{ ch.name }}</p>
-            <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ ch.location }}</p>
+            <p class="truncate text-xs font-semibold text-slate-900 dark:text-white" :title="ch.name">
+              {{ ch.name }}
+            </p>
+            <p class="truncate text-[11px] text-slate-500 dark:text-slate-400" :title="ch.location">
+              {{ ch.location }}
+            </p>
           </div>
         </div>
 

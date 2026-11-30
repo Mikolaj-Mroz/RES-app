@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArcElement, Chart as ChartJS, Tooltip, type ChartData, type ChartOptions } from 'chart.js'
 import { Doughnut } from 'vue-chartjs'
-import { Leaf, Sparkles } from 'lucide-vue-next'
+import { ChevronDown, ChevronUp, Leaf, Sparkles } from 'lucide-vue-next'
 import type { DayEnergyMix } from '../types/api'
 import { FUEL_META_LIST, getFuelMeta } from '../utils/fuels'
 import { formatLocalDateLabel } from '../utils/time'
@@ -16,6 +16,7 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
+const showAllSources = ref(false)
 
 const relativeTitle = computed(() => {
   if (props.dayIndex === 0) return t('mix.today')
@@ -37,6 +38,10 @@ const orderedFuels = computed(() => {
     .filter((entry) => entry.value > 0 || props.day.intervalCount === 0)
     .sort((a, b) => b.value - a.value)
 })
+
+const visibleFuels = computed(() =>
+  showAllSources.value ? orderedFuels.value : orderedFuels.value.slice(0, 4)
+)
 
 const chartData = computed<ChartData<'doughnut'>>(() => {
   const nonZero = orderedFuels.value.filter((f) => f.value > 0)
@@ -123,9 +128,9 @@ const chartOptions: ChartOptions<'doughnut'> = {
         </div>
       </div>
 
-      <ul class="mt-2 space-y-1.5 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+      <ul class="mt-3 space-y-2 pt-2 text-xs">
         <li
-          v-for="item in orderedFuels"
+          v-for="item in visibleFuels"
           :key="item.key"
           class="flex items-center justify-between gap-2"
         >
@@ -143,6 +148,23 @@ const chartOptions: ChartOptions<'doughnut'> = {
           </span>
         </li>
       </ul>
+
+      <button
+        v-if="orderedFuels.length > 4"
+        type="button"
+        class="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1 rounded-xl text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        @click="showAllSources = !showAllSources"
+      >
+        <span>
+          {{
+            showAllSources
+              ? t('mix.showLessFuels')
+              : t('mix.showAllFuels', { count: orderedFuels.length })
+          }}
+        </span>
+        <ChevronUp v-if="showAllSources" class="h-3.5 w-3.5" />
+        <ChevronDown v-else class="h-3.5 w-3.5" />
+      </button>
     </template>
   </article>
 </template>

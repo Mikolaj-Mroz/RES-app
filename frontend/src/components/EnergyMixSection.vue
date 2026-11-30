@@ -23,9 +23,6 @@ const { t } = useI18n()
       <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
         {{ t('mix.sectionTitle') }}
       </h2>
-      <p class="text-sm text-slate-600 dark:text-slate-400">
-        {{ t('mix.sectionSubtitle') }}
-      </p>
     </div>
 
     <div v-if="loading" class="grid gap-4 md:grid-cols-3">

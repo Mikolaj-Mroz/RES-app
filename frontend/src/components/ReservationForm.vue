@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { AlertCircle, CheckCircle2, PlugZap, Sparkles } from 'lucide-vue-next'
+import { AlertCircle, CheckCircle2, Loader2, PlugZap, Sparkles } from 'lucide-vue-next'
 import { ApiRequestError, createReservation } from '../api/client'
 import type { Charger, Reservation } from '../types/api'
 import {
@@ -57,6 +57,16 @@ const formErrorKey = ref<string | null>(null)
 const formCustomError = ref<string | null>(null)
 const confirmedReservation = ref<Reservation | null>(null)
 const prefilledFromOptimal = ref<boolean>(false)
+const slotBlurred = ref<boolean>(false)
+
+function validateSlotOnBlur(): void {
+  slotBlurred.value = true
+  if (computedRange.value && computedRange.value.startMs <= Date.now()) {
+    formCustomError.value = t('reservations.pastSlotError')
+  } else if (formCustomError.value === t('reservations.pastSlotError')) {
+    formCustomError.value = null
+  }
+}
 
 const durations = [1, 2, 3, 4, 5, 6]
 
@@ -282,7 +292,8 @@ async function handleSubmit(): Promise<void> {
             type="date"
             required
             :disabled="submitting"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            class="min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            @blur="validateSlotOnBlur"
           />
           <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
             {{ dateIso ? formatLocalDateLabel(dateIso, locale) : '—' }}
@@ -297,7 +308,8 @@ async function handleSubmit(): Promise<void> {
             id="booking-time"
             v-model="hhmm"
             :disabled="submitting"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            class="min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            @blur="validateSlotOnBlur"
           >
             <option v-for="opt in HALF_HOUR_OPTIONS" :key="opt" :value="opt">
               {{ opt }}
@@ -314,16 +326,16 @@ async function handleSubmit(): Promise<void> {
       <span class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
         {{ t('reservations.durationLabel') }}
       </span>
-      <div class="grid grid-cols-6 gap-1.5">
+      <div class="grid grid-cols-6 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-950">
         <button
           v-for="hrs in durations"
           :key="hrs"
           type="button"
-          class="rounded-xl border py-2 text-xs font-semibold transition"
+          class="min-h-10 rounded-lg py-2 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
           :class="
             durationHours === hrs
-              ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
-              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+              ? 'bg-white text-slate-900 shadow-xs ring-1 ring-emerald-500/40 dark:bg-slate-800 dark:text-white'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
           "
           @click="durationHours = hrs"
         >
@@ -332,7 +344,7 @@ async function handleSubmit(): Promise<void> {
       </div>
       <div
         data-testid="booking-window-summary"
-        class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/70"
+        class="rounded-xl bg-slate-100/75 px-3 py-2.5 text-xs dark:bg-slate-950/70"
       >
         <span class="font-semibold text-slate-500 dark:text-slate-400">
           {{ t('reservations.summaryLabel') }}:
@@ -347,7 +359,7 @@ async function handleSubmit(): Promise<void> {
     <div
       v-if="formCustomError || formErrorKey"
       role="alert"
-      class="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
+      class="flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
     >
       <AlertCircle class="mt-0.5 h-4 w-4 shrink-0" />
       <span>{{ formCustomError ?? t(`errors.${formErrorKey}`, t('errors.GENERIC')) }}</span>
@@ -356,7 +368,7 @@ async function handleSubmit(): Promise<void> {
     <div
       v-if="confirmedReservation"
       role="status"
-      class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200"
+      class="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
     >
       <CheckCircle2 class="h-4 w-4 shrink-0" />
       <span>{{ t('reservations.success') }} ({{ confirmedReservation.chargerCode }})</span>
@@ -365,9 +377,10 @@ async function handleSubmit(): Promise<void> {
     <button
       type="submit"
       :disabled="submitting || !selectedChargerId"
-      class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900"
     >
-      {{ submitting ? t('reservations.submitting') : t('reservations.submit') }}
+      <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
+      <span>{{ submitting ? t('reservations.submitting') : t('reservations.submit') }}</span>
     </button>
   </form>
 </template>

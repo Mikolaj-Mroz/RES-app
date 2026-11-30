@@ -48,7 +48,7 @@ describe('OptimalWindowCard', () => {
     await wrapper.find('#optimal-charger-select').setValue('')
     expect(wrapper.emitted('update:selectedChargerId')?.[0]).toEqual([null])
 
-    const bookBtn = wrapper.findAll('button').find((b) => b.text().includes('Book this optimal window'))
+    const bookBtn = wrapper.findAll('button').find((b) => b.text().includes('Book optimal window'))
     expect(bookBtn).toBeDefined()
     await bookBtn!.trigger('click')
     expect(wrapper.emitted('bookWindow')?.[0]).toEqual([

@@ -70,26 +70,23 @@ function onChargerChange(event: Event): void {
             <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               {{ t('optimal.title') }}
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              {{ t('optimal.subtitle') }}
-            </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-4">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {{ t('optimal.durationLabel') }}:
+              {{ t('optimal.durationLabel') }}
             </span>
-            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-950">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-950">
               <button
                 v-for="hours in durations"
                 :key="hours"
                 type="button"
-                class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+                class="min-h-10 min-w-10 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
                 :class="
                   durationHours === hours
-                    ? 'bg-emerald-600 text-white shadow-xs'
+                    ? 'bg-white text-slate-900 shadow-xs ring-1 ring-emerald-500/40 dark:bg-slate-800 dark:text-white'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 "
                 @click="emit('update:durationHours', hours)"
@@ -104,12 +101,12 @@ function onChargerChange(event: Event): void {
               for="optimal-charger-select"
               class="text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
-              {{ t('optimal.chargerLabel') }}:
+              {{ t('optimal.chargerLabel') }}
             </label>
             <select
               id="optimal-charger-select"
               :value="selectedChargerId ?? ''"
-              class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+              class="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
               @change="onChargerChange"
             >
               <option value="">{{ t('optimal.anyCharger') }}</option>
@@ -123,14 +120,13 @@ function onChargerChange(event: Event): void {
 
       <div
         v-if="loading"
-        class="flex h-24 min-w-[300px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-400"
-      >
-        {{ t('optimal.loading') }}
-      </div>
+        class="h-24 min-w-[300px] animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800/70"
+      />
 
       <div
         v-else-if="errorCode"
-        class="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
+        role="alert"
+        class="flex items-center justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
       >
         <span class="inline-flex items-center gap-2 font-medium">
           <AlertCircle class="h-4 w-4 shrink-0" />
@@ -138,7 +134,7 @@ function onChargerChange(event: Event): void {
         </span>
         <button
           type="button"
-          class="rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white transition hover:bg-rose-700"
+          class="min-h-10 rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white transition hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none"
           @click="emit('retry')"
         >
           {{ t('app.retry') }}
@@ -147,7 +143,7 @@ function onChargerChange(event: Event): void {
 
       <div
         v-else-if="windowData && formattedRange"
-        class="flex flex-col gap-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center dark:border-emerald-900/70 dark:bg-emerald-950/40"
+        class="flex flex-col gap-4 rounded-xl bg-emerald-50/75 p-4 sm:flex-row sm:items-center dark:bg-emerald-950/35"
       >
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
@@ -176,7 +172,7 @@ function onChargerChange(event: Event): void {
 
         <button
           type="button"
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] dark:focus-visible:ring-offset-slate-900"
           @click="onBookClick"
         >
           <span>{{ t('optimal.bookCta') }}</span>

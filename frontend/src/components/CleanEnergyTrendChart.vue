@@ -146,7 +146,6 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="text-base font-bold text-slate-900 dark:text-white">{{ t('mix.trendTitle') }}</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">{{ t('mix.trendSubtitle') }}</p>
       </div>
       <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
         <span class="inline-flex items-center gap-1.5">
