@@ -25,7 +25,7 @@ const { t } = useI18n()
       </h2>
     </div>
 
-    <div v-if="loading" class="grid gap-4 md:grid-cols-3">
+    <div v-if="loading" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="n in 3"
         :key="n"
@@ -43,14 +43,14 @@ const { t } = useI18n()
       </span>
       <button
         type="button"
-        class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700"
+        class="min-h-10 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none"
         @click="emit('retry')"
       >
         {{ t('app.retry') }}
       </button>
     </div>
 
-    <div v-else class="grid gap-4 md:grid-cols-3">
+    <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <DailyMixCard
         v-for="(day, index) in days"
         :key="day.date"

@@ -59,7 +59,7 @@ function exportCsv(): void {
 
 <template>
   <section
-    class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+    class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
@@ -159,10 +159,10 @@ function exportCsv(): void {
           </p>
         </div>
 
-        <div v-if="item.status === 'ACTIVE'" class="flex items-center gap-2 self-end sm:self-center">
+        <div v-if="item.status === 'ACTIVE'" class="flex flex-wrap items-center gap-2 self-stretch sm:self-center">
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none sm:flex-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             :title="t('reservations.downloadIcsItem')"
             @click="exportSingleIcs(item)"
           >
@@ -172,7 +172,7 @@ function exportCsv(): void {
           <button
             type="button"
             :disabled="cancellingId === item.id"
-            class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-600 hover:text-white focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none disabled:opacity-50 sm:flex-none dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
             @click="emit('cancelReservation', item.id)"
           >
             <XCircle class="h-3.5 w-3.5" />

@@ -56,13 +56,13 @@ function onChargerChange(event: Event): void {
 
 <template>
   <section
-    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+    class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900"
   >
     <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
       <div class="space-y-3">
         <div class="flex items-center gap-2.5">
           <div
-            class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
           >
             <BatteryCharging class="h-5 w-5" />
           </div>
@@ -73,17 +73,17 @@ function onChargerChange(event: Event): void {
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-4">
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+          <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
             <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
               {{ t('optimal.durationLabel') }}
             </span>
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-950">
+            <div class="grid w-full grid-cols-6 rounded-xl bg-slate-100 p-1 sm:inline-flex sm:w-auto dark:bg-slate-950">
               <button
                 v-for="hours in durations"
                 :key="hours"
                 type="button"
-                class="min-h-10 min-w-10 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+                class="min-h-10 rounded-lg px-2 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none sm:min-w-10 sm:px-3"
                 :class="
                   durationHours === hours
                     ? 'bg-white text-slate-900 shadow-xs ring-1 ring-emerald-500/40 dark:bg-slate-800 dark:text-white'
@@ -96,7 +96,7 @@ function onChargerChange(event: Event): void {
             </div>
           </div>
 
-          <div v-if="(chargers ?? []).length > 0" class="flex items-center gap-2">
+          <div v-if="(chargers ?? []).length > 0" class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
             <label
               for="optimal-charger-select"
               class="text-xs font-semibold text-slate-600 dark:text-slate-300"
@@ -106,7 +106,7 @@ function onChargerChange(event: Event): void {
             <select
               id="optimal-charger-select"
               :value="selectedChargerId ?? ''"
-              class="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+              class="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:w-auto dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
               @change="onChargerChange"
             >
               <option value="">{{ t('optimal.anyCharger') }}</option>
@@ -120,7 +120,7 @@ function onChargerChange(event: Event): void {
 
       <div
         v-if="loading"
-        class="h-24 min-w-[300px] animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800/70"
+        class="h-24 w-full animate-pulse rounded-xl bg-slate-100 lg:w-80 dark:bg-slate-800/70"
       />
 
       <div

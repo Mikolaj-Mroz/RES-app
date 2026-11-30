@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CalendarDays, ChevronLeft, ChevronRight, Lock, X } from 'lucide-vue-next'
 import type { Charger, Reservation } from '../types/api'
@@ -31,6 +31,22 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const gridScrollRef = ref<HTMLElement | null>(null)
+const mobileScrollRef = ref<HTMLElement | null>(null)
+const activeMobileChargerId = ref<string>('')
+
+watch(
+  () => props.chargers,
+  (list) => {
+    if (!activeMobileChargerId.value && list.length > 0) {
+      activeMobileChargerId.value = list[0].id
+    }
+  },
+  { immediate: true }
+)
+
+const activeMobileCharger = computed(
+  () => props.chargers.find((c) => c.id === activeMobileChargerId.value) ?? props.chargers[0] ?? null
+)
 
 const dayBounds = computed(() => {
   const startMs = zonedLocalToUtcMs(props.selectedDate, '00:00', props.timezone)
@@ -95,6 +111,7 @@ function shiftDate(deltaDays: number): void {
 
 onMounted(() => {
   gridScrollRef.value?.scrollTo?.({ top: 15 * ROW_HEIGHT })
+  mobileScrollRef.value?.scrollTo?.({ top: 15 * ROW_HEIGHT })
 })
 </script>
 
@@ -169,7 +186,104 @@ onMounted(() => {
       </div>
     </div>
 
-    <div class="overflow-x-auto">
+    <!-- Mobile single-charger tabbed timeline (zero horizontal scroll) -->
+    <div v-if="chargers.length > 0" class="md:hidden">
+      <div class="grid grid-cols-2 gap-1.5 border-b border-slate-200 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+        <button
+          v-for="ch in chargers"
+          :key="ch.id"
+          type="button"
+          class="flex min-h-11 flex-col items-start rounded-xl border px-3 py-2 text-left transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+          :class="
+            activeMobileCharger?.id === ch.id
+              ? 'border-emerald-500 bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+              : 'border-slate-200 bg-transparent text-slate-600 dark:border-slate-800 dark:text-slate-400'
+          "
+          @click="activeMobileChargerId = ch.id"
+        >
+          <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">{{ ch.code }}</span>
+          <span class="w-full truncate text-[11px] font-medium">{{ ch.name }}</span>
+        </button>
+      </div>
+
+      <div v-if="activeMobileCharger" ref="mobileScrollRef" class="max-h-[460px] overflow-y-auto">
+        <div
+          class="relative grid"
+          :style="{
+            gridTemplateColumns: '56px minmax(0, 1fr)',
+            height: `${48 * ROW_HEIGHT}px`,
+          }"
+        >
+          <div class="border-r border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-950/40">
+            <div
+              v-for="slot in HALF_HOUR_OPTIONS"
+              :key="slot"
+              class="flex items-start justify-end border-b border-slate-100 pr-2 pt-1 font-mono text-[11px] dark:border-slate-800/70"
+              :class="slot.endsWith(':00') ? 'font-semibold text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-600'"
+              :style="{ height: `${ROW_HEIGHT}px` }"
+            >
+              {{ slot.endsWith(':00') ? slot : '' }}
+            </div>
+          </div>
+
+          <div class="relative">
+            <button
+              v-for="slot in HALF_HOUR_OPTIONS"
+              :key="slot"
+              type="button"
+              :disabled="isSlotInPast(slot)"
+              class="block w-full border-b border-slate-100 text-left transition dark:border-slate-800/70"
+              :class="
+                isSlotInPast(slot)
+                  ? 'cursor-not-allowed bg-slate-100/60 dark:bg-slate-900/80'
+                  : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
+              "
+              :style="{ height: `${ROW_HEIGHT}px` }"
+              @click="emit('selectSlot', { chargerId: activeMobileCharger.id, dateIso: selectedDate, hhmm: slot })"
+            />
+
+            <div
+              v-for="item in bookingsByCharger[activeMobileCharger.id] ?? []"
+              :key="item.reservation.id"
+              class="absolute inset-x-1.5 z-10 flex flex-col justify-between overflow-hidden rounded-lg border px-2.5 py-1 text-xs shadow-xs"
+              :class="
+                item.reservation.isMine
+                  ? 'border-emerald-500 bg-emerald-100/95 text-emerald-950 dark:border-emerald-500/80 dark:bg-emerald-950/90 dark:text-emerald-100'
+                  : 'border-slate-300 bg-slate-200/90 text-slate-700 dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-300'
+              "
+              :style="{ top: `${item.topPx}px`, height: `${item.heightPx}px` }"
+            >
+              <div class="flex items-start justify-between gap-1">
+                <span class="inline-flex items-center gap-1 truncate font-semibold">
+                  <Lock v-if="!item.reservation.isMine" class="h-3 w-3 shrink-0 opacity-75" />
+                  {{ item.reservation.isMine ? t('reservations.yours') : t('reservations.occupied') }}
+                </span>
+                <button
+                  v-if="item.reservation.isMine"
+                  type="button"
+                  :disabled="cancellingId === item.reservation.id"
+                  class="inline-flex shrink-0 items-center gap-0.5 rounded bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-slate-900/80 dark:text-rose-300"
+                  @click.stop="emit('cancelReservation', item.reservation.id)"
+                >
+                  <X class="h-3 w-3" />
+                  {{ t('reservations.cancel') }}
+                </button>
+              </div>
+              <span class="font-mono text-[11px] opacity-85">{{ item.timeLabel }}</span>
+            </div>
+          </div>
+
+          <div
+            v-if="nowLineTopPx !== null"
+            class="pointer-events-none absolute right-0 left-14 z-20 border-t-2 border-rose-500"
+            :style="{ top: `${nowLineTopPx}px` }"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop & tablet 4-charger side-by-side grid -->
+    <div data-testid="desktop-calendar-grid" class="hidden overflow-x-auto md:block">
       <div class="min-w-[720px]">
         <!-- Charger column headers -->
         <div

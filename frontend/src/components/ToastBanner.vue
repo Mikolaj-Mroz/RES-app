@@ -31,7 +31,7 @@ const emit = defineEmits<{
       v-if="toast"
       role="status"
       aria-live="polite"
-      class="fixed right-4 bottom-4 z-50 flex max-w-md items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg"
+      class="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg sm:right-4 sm:left-auto sm:max-w-md"
       :class="
         toast.kind === 'success'
           ? 'border-emerald-200 bg-white text-slate-900 dark:border-emerald-800 dark:bg-slate-900 dark:text-slate-100'

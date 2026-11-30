@@ -98,8 +98,9 @@ describe('ChargerCalendarGrid', () => {
     expect(wrapper.text()).toContain('Your booking')
     expect(wrapper.text()).toContain('Occupied')
 
-    // Only own booking gets a Cancel button
-    const cancelButtons = wrapper.findAll('button').filter((b) => b.text().includes('Cancel'))
+    // Only own booking gets a Cancel button in the 4-charger desktop grid
+    const desktopGrid = wrapper.find('[data-testid="desktop-calendar-grid"]')
+    const cancelButtons = desktopGrid.findAll('button').filter((b) => b.text().includes('Cancel'))
     expect(cancelButtons).toHaveLength(1)
 
     await wrapper.find('[data-testid="slot-CHG-03-14:30"]').trigger('click')

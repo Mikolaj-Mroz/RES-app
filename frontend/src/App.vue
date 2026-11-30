@@ -323,7 +323,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <div class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
     <AppHeader
       :timezone="timezone"
       :stale-data="isStale"
@@ -331,7 +331,7 @@ onMounted(() => {
       @retry="refreshAll"
     />
 
-    <main class="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6">
+    <main class="mx-auto max-w-7xl space-y-8 px-3 py-5 sm:space-y-10 sm:px-6 sm:py-8">
       <EnergyMixSection
         :days="energyMix?.days ?? []"
         :loading="mixLoading"

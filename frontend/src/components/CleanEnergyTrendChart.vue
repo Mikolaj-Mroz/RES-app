@@ -142,12 +142,12 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
 </script>
 
 <template>
-  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="text-base font-bold text-slate-900 dark:text-white">{{ t('mix.trendTitle') }}</h3>
       </div>
-      <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+      <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:gap-4 dark:text-slate-300">
         <span class="inline-flex items-center gap-1.5">
           <span class="h-2.5 w-2.5 rounded-full bg-emerald-500" />
           {{ t('mix.trendLegendClean') }}
@@ -159,7 +159,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
       </div>
     </div>
 
-    <div class="h-64 w-full">
+    <div class="h-52 w-full sm:h-64">
       <Line
         v-if="series.length > 0"
         :data="chartData"
