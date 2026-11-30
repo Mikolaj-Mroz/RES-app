@@ -13,6 +13,7 @@ import {
   fetchOptimalWindow,
 } from './api/client'
 import AppHeader from './components/AppHeader.vue'
+import CancelConfirmDialog from './components/CancelConfirmDialog.vue'
 import ChargerCalendarGrid from './components/ChargerCalendarGrid.vue'
 import CleanEnergyTrendChart from './components/CleanEnergyTrendChart.vue'
 import EnergyMixSection from './components/EnergyMixSection.vue'
@@ -60,6 +61,7 @@ const myReservations = ref<Reservation[]>([])
 const myLoading = ref<boolean>(true)
 const includeCancelled = ref<boolean>(false)
 const cancellingId = ref<string | null>(null)
+const pendingCancelReservation = ref<Reservation | null>(null)
 const reservationActionError = ref<string | null>(null)
 const activeToast = ref<ToastNotice | null>(null)
 let toastTimer: ReturnType<typeof setTimeout> | null = null
@@ -253,11 +255,22 @@ async function handleReservationCreated(created: Reservation): Promise<void> {
   ])
 }
 
-async function handleCancelReservation(reservationId: string): Promise<void> {
+function requestCancelReservation(reservationId: string): void {
+  const found =
+    myReservations.value.find((r) => r.id === reservationId) ??
+    calendarReservations.value.find((r) => r.id === reservationId) ??
+    null
+  if (found) {
+    pendingCancelReservation.value = found
+  }
+}
+
+async function confirmCancelReservation(reservationId: string): Promise<void> {
   cancellingId.value = reservationId
   reservationActionError.value = null
   try {
     const cancelled = await cancelReservation(reservationId)
+    pendingCancelReservation.value = null
     await Promise.all([
       refreshBookings(),
       selectedOptimalChargerId.value
@@ -383,7 +396,7 @@ onMounted(() => {
               :loading="myLoading"
               :cancelling-id="cancellingId"
               @update:include-cancelled="handleIncludeCancelledChange"
-              @cancel-reservation="handleCancelReservation"
+              @cancel-reservation="requestCancelReservation"
               @focus-booking="handleFocusBooking"
             />
           </div>
@@ -398,12 +411,20 @@ onMounted(() => {
               :cancelling-id="cancellingId"
               @update:selected-date="handleCalendarDateChange"
               @select-slot="handleSelectCalendarSlot"
-              @cancel-reservation="handleCancelReservation"
+              @cancel-reservation="requestCancelReservation"
             />
           </div>
         </div>
       </section>
     </main>
+
+    <CancelConfirmDialog
+      :reservation="pendingCancelReservation"
+      :timezone="timezone"
+      :submitting="cancellingId !== null"
+      @cancel="pendingCancelReservation = null"
+      @confirm="confirmCancelReservation"
+    />
 
     <ToastBanner :toast="activeToast" @dismiss="dismissToast" />
   </div>

@@ -83,7 +83,11 @@
     "allChargersBusy": "Wszystkie ładowarki są już zajęte w tym optymalnym oknie. Wybierz inny termin lub długość ładowania.",
     "chargerBusyTag": "Zajęta",
     "prefilledBanner": "Wypełniono z Optymalnego Okna",
-    "summaryLabel": "Wybrany termin"
+    "summaryLabel": "Wybrany termin",
+    "confirmCancelTitle": "Anulować tę rezerwację?",
+    "confirmCancelBody": "Ten termin zostanie natychmiast zwolniony dla innych kierowców.",
+    "keepBooking": "Zachowaj rezerwację",
+    "confirmCancelAction": "Tak, anuluj rezerwację"
   },
   "fuels": {
     "wind": "Wiatr",
