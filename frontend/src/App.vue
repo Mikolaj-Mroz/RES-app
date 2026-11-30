@@ -5,6 +5,7 @@ import { AlertCircle } from 'lucide-vue-next'
 import {
   ApiRequestError,
   cancelReservation,
+  createReservation,
   fetchCalendarReservations,
   fetchChargers,
   fetchEnergyMix,
@@ -21,6 +22,7 @@ import ReservationForm, {
   type CalendarSlotPayload,
   type OptimalPrefillPayload,
 } from './components/ReservationForm.vue'
+import ToastBanner, { type ToastNotice } from './components/ToastBanner.vue'
 import type {
   Charger,
   EnergyMixResponse,
@@ -30,12 +32,13 @@ import type {
 } from './types/api'
 import {
   addDaysToDateIso,
+  formatSlotDateTime,
   getBrowserTimezone,
   toLocalDateKey,
   zonedLocalToUtcMs,
 } from './utils/time'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const timezone = ref<string>(getBrowserTimezone())
 const energyMix = ref<EnergyMixResponse | null>(null)
@@ -58,6 +61,23 @@ const myLoading = ref<boolean>(true)
 const includeCancelled = ref<boolean>(false)
 const cancellingId = ref<string | null>(null)
 const reservationActionError = ref<string | null>(null)
+const activeToast = ref<ToastNotice | null>(null)
+let toastTimer: ReturnType<typeof setTimeout> | null = null
+let toastSeq = 0
+
+function showToast(notice: Omit<ToastNotice, 'id'>, durationMs = 6000): void {
+  if (toastTimer) clearTimeout(toastTimer)
+  toastSeq += 1
+  activeToast.value = { id: toastSeq, ...notice }
+  toastTimer = setTimeout(() => {
+    activeToast.value = null
+  }, durationMs)
+}
+
+function dismissToast(): void {
+  if (toastTimer) clearTimeout(toastTimer)
+  activeToast.value = null
+}
 
 let prefillSeq = 0
 let slotSeq = 0
@@ -212,8 +232,19 @@ function handleIncludeCancelledChange(val: boolean): void {
   void loadMyReservations()
 }
 
-async function handleReservationCreated(): Promise<void> {
+function handleFocusBooking(): void {
+  const el = document.getElementById('booking-charger')
+  el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  el?.focus()
+}
+
+async function handleReservationCreated(created: Reservation): Promise<void> {
   reservationActionError.value = null
+  const range = `${formatSlotDateTime(created.startTime, locale.value, timezone.value)}`
+  showToast({
+    kind: 'success',
+    message: t('reservations.toastBooked', { code: created.chargerCode, range }),
+  })
   await Promise.all([
     refreshBookings(),
     selectedOptimalChargerId.value
@@ -226,13 +257,46 @@ async function handleCancelReservation(reservationId: string): Promise<void> {
   cancellingId.value = reservationId
   reservationActionError.value = null
   try {
-    await cancelReservation(reservationId)
+    const cancelled = await cancelReservation(reservationId)
     await Promise.all([
       refreshBookings(),
       selectedOptimalChargerId.value
         ? loadOptimalWindow(selectedDuration.value, selectedOptimalChargerId.value)
         : Promise.resolve(),
     ])
+    showToast(
+      {
+        kind: 'success',
+        message: t('reservations.toastCancelled', { code: cancelled.chargerCode }),
+        undoLabel: t('reservations.undoCancel'),
+        onUndo: async () => {
+          dismissToast()
+          try {
+            await createReservation({
+              chargerId: cancelled.chargerId,
+              startTime: cancelled.startTime,
+              durationHours: cancelled.durationHours,
+            })
+            await Promise.all([
+              refreshBookings(),
+              selectedOptimalChargerId.value
+                ? loadOptimalWindow(selectedDuration.value, selectedOptimalChargerId.value)
+                : Promise.resolve(),
+            ])
+            showToast({
+              kind: 'success',
+              message: t('reservations.toastRestored', { code: cancelled.chargerCode }),
+            })
+          } catch (err) {
+            showToast({
+              kind: 'error',
+              message: t(`errors.${toErrorCode(err)}`, t('errors.GENERIC')),
+            })
+          }
+        },
+      },
+      8000
+    )
   } catch (err) {
     reservationActionError.value = toErrorCode(err)
   } finally {
@@ -254,7 +318,7 @@ onMounted(() => {
       @retry="refreshAll"
     />
 
-    <main class="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+    <main class="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6">
       <EnergyMixSection
         :days="energyMix?.days ?? []"
         :loading="mixLoading"
@@ -320,6 +384,7 @@ onMounted(() => {
               :cancelling-id="cancellingId"
               @update:include-cancelled="handleIncludeCancelledChange"
               @cancel-reservation="handleCancelReservation"
+              @focus-booking="handleFocusBooking"
             />
           </div>
 
@@ -339,5 +404,7 @@ onMounted(() => {
         </div>
       </section>
     </main>
+
+    <ToastBanner :toast="activeToast" @dismiss="dismissToast" />
   </div>
 </template>
