@@ -8,6 +8,7 @@ import { formatSlotDateTime, isMidnightCrossover } from '../utils/time'
 const props = defineProps<{
   durationHours: number
   chargers?: Charger[]
+  chargersLoading?: boolean
   selectedChargerId?: string | null
   windowData: OptimalWindowResponse | null
   timezone: string
@@ -87,14 +88,20 @@ function onChargerChange(event: Event): void {
           </div>
         </div>
 
-        <div v-if="(chargers ?? []).length > 0" class="space-y-1.5">
+        <div v-if="chargersLoading || (chargers ?? []).length > 0" class="space-y-1.5">
           <label
             for="optimal-charger-select"
             class="block text-xs font-medium text-[#5C5A54] dark:text-[#9A9E99]"
           >
             {{ t('optimal.chargerLabel') }}
           </label>
+          <div
+            v-if="chargersLoading && (chargers ?? []).length === 0"
+            class="h-10 w-full animate-pulse rounded-md bg-[#EAE8E1] dark:bg-[#1B1F1D]"
+            aria-busy="true"
+          />
           <select
+            v-else
             id="optimal-charger-select"
             :value="selectedChargerId ?? ''"
             class="min-h-10 w-full rounded-md border border-[#DFDDD4] bg-[#FDFCFA] px-3 py-1.5 text-xs font-medium text-[#171614] outline-none transition-colors duration-150 ease-out focus-visible:border-[#0F7652] focus-visible:ring-2 focus-visible:ring-[#0F7652]/30 dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]"
@@ -110,10 +117,19 @@ function onChargerChange(event: Event): void {
     </div>
 
     <div class="border-t border-[#DFDDD4] pt-4 dark:border-[#262B28]">
-      <div
-        v-if="loading"
-        class="h-24 w-full animate-pulse rounded-md bg-[#EAE8E1] dark:bg-[#1B1F1D]"
-      />
+      <div v-if="loading" class="space-y-3" aria-busy="true">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-2">
+            <div class="h-3.5 w-28 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+            <div class="h-5 w-52 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          </div>
+          <div class="flex flex-col items-end space-y-1.5">
+            <div class="h-6 w-16 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+            <div class="h-3 w-14 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          </div>
+        </div>
+        <div class="h-11 w-full animate-pulse rounded-md bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+      </div>
 
       <div
         v-else-if="errorCode"

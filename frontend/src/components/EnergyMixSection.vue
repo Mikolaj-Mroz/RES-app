@@ -28,18 +28,28 @@ const { t } = useI18n()
 
     <div
       v-if="loading"
+      aria-busy="true"
       class="grid grid-cols-1 divide-y divide-[#DFDDD4] rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-[#262B28] dark:border-[#262B28] dark:bg-[#141715]"
     >
-      <div v-for="n in 3" :key="n" class="space-y-4 p-4 sm:p-5">
-        <div class="flex items-baseline justify-between gap-2">
-          <div class="h-4 w-24 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
-          <div class="h-7 w-16 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+      <div v-for="n in 3" :key="n" class="flex flex-col p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1.5">
+            <div class="h-4 w-20 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+            <div class="h-3.5 w-24 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          </div>
+          <div class="flex flex-col items-end space-y-1">
+            <div class="h-6 w-16 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+            <div class="h-3 w-14 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          </div>
         </div>
-        <div class="h-3.5 w-full animate-pulse rounded-xs bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
-        <div class="space-y-2 pt-2">
-          <div class="h-3 w-full animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
-          <div class="h-3 w-5/6 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+        <div class="my-4 h-3.5 w-full animate-pulse rounded-xs bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+        <div class="space-y-2 border-t border-[#EAE8E1] pt-3 dark:border-[#262B28]">
+          <div v-for="row in 4" :key="row" class="flex items-center justify-between gap-2">
+            <div class="h-4 w-24 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+            <div class="h-4 w-10 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          </div>
         </div>
+        <div class="mt-2 h-10 w-36 animate-pulse rounded-md bg-[#EAE8E1]/60 dark:bg-[#1B1F1D]/70" />
       </div>
     </div>
 

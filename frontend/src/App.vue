@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { AlertCircle } from 'lucide-vue-next'
 import {
@@ -13,9 +13,7 @@ import {
   fetchOptimalWindow,
 } from './api/client'
 import AppHeader from './components/AppHeader.vue'
-import CancelConfirmDialog from './components/CancelConfirmDialog.vue'
 import ChargerCalendarGrid from './components/ChargerCalendarGrid.vue'
-import CleanEnergyTrendChart from './components/CleanEnergyTrendChart.vue'
 import EnergyMixSection from './components/EnergyMixSection.vue'
 import MyReservationsList from './components/MyReservationsList.vue'
 import OptimalWindowCard from './components/OptimalWindowCard.vue'
@@ -25,6 +23,17 @@ import ReservationForm, {
   type OptimalPrefillPayload,
 } from './components/ReservationForm.vue'
 import ToastBanner, { type ToastNotice } from './components/ToastBanner.vue'
+import TrendChartSkeleton from './components/TrendChartSkeleton.vue'
+
+const CleanEnergyTrendChart = defineAsyncComponent({
+  loader: () => import('./components/CleanEnergyTrendChart.vue'),
+  loadingComponent: TrendChartSkeleton,
+  delay: 0,
+})
+
+const CancelConfirmDialog = defineAsyncComponent(
+  () => import('./components/CancelConfirmDialog.vue')
+)
 import type {
   Charger,
   EnergyMixResponse,
@@ -54,6 +63,7 @@ const optimalLoading = ref<boolean>(true)
 const optimalErrorCode = ref<string | null>(null)
 
 const chargers = ref<Charger[]>([])
+const chargersLoading = ref<boolean>(true)
 const selectedCalendarDate = ref<string>(toLocalDateKey(new Date().toISOString(), timezone.value))
 const calendarReservations = ref<Reservation[]>([])
 const calendarLoading = ref<boolean>(true)
@@ -120,10 +130,13 @@ async function loadOptimalWindow(hours: number, chargerId: string | null = selec
 }
 
 async function loadChargers(): Promise<void> {
+  chargersLoading.value = true
   try {
     chargers.value = await fetchChargers()
   } catch (err) {
     reservationActionError.value = toErrorCode(err)
+  } finally {
+    chargersLoading.value = false
   }
 }
 
@@ -344,10 +357,7 @@ onMounted(() => {
         class="grid grid-cols-1 divide-y divide-[#DFDDD4] overflow-hidden rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-[#262B28] dark:border-[#262B28] dark:bg-[#141715]"
       >
         <div class="min-w-0 lg:col-span-7">
-          <div v-if="mixLoading && !energyMix" class="space-y-3 p-4 sm:p-5">
-            <div class="h-5 w-48 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
-            <div class="h-52 w-full animate-pulse rounded-md bg-[#EAE8E1] sm:h-60 dark:bg-[#1B1F1D]" />
-          </div>
+          <TrendChartSkeleton v-if="mixLoading && !energyMix" />
           <div v-else-if="mixErrorCode && !energyMix" class="flex h-full flex-col justify-between gap-4 p-4 sm:p-5">
             <div class="flex items-baseline gap-2">
               <span class="font-mono text-[11px] font-semibold text-[#5C5A54] dark:text-[#9A9E99]">01</span>
@@ -395,6 +405,7 @@ onMounted(() => {
           <OptimalWindowCard
             :duration-hours="selectedDuration"
             :chargers="chargers"
+            :chargers-loading="chargersLoading"
             :selected-charger-id="selectedOptimalChargerId"
             :window-data="optimalWindow"
             :timezone="timezone"
@@ -461,6 +472,7 @@ onMounted(() => {
           <div class="min-w-0 lg:col-span-7">
             <ChargerCalendarGrid
               :chargers="chargers"
+              :chargers-loading="chargersLoading"
               :reservations="calendarReservations"
               :selected-date="selectedCalendarDate"
               :timezone="timezone"

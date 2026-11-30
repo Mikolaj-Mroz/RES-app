@@ -18,6 +18,7 @@ const MOBILE_ROW_HEIGHT = 36
 
 const props = defineProps<{
   chargers: Charger[]
+  chargersLoading?: boolean
   reservations: Reservation[]
   selectedDate: string
   timezone: string
@@ -188,16 +189,18 @@ onMounted(() => {
   <section
     class="overflow-hidden rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] dark:border-[#262B28] dark:bg-[#141715]"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFDDD4] p-4 dark:border-[#262B28]">
+    <div class="relative flex flex-wrap items-center justify-between gap-3 border-b border-[#DFDDD4] p-4 dark:border-[#262B28]">
+      <div
+        v-if="loading && chargers.length > 0"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 animate-pulse bg-[#0F7652] dark:bg-[#22A876]"
+      />
       <div class="space-y-0.5">
         <div class="flex items-center gap-2">
           <CalendarDays class="h-5 w-5 shrink-0 text-[#0F7652] dark:text-[#22A876]" />
           <h3 class="text-base font-bold text-[#171614] dark:text-[#F2F1EC]">
             {{ t('reservations.calendarTitle') }}
           </h3>
-          <span v-if="loading" class="text-xs text-[#5C5A54] dark:text-[#9A9E99]">
-            {{ t('reservations.loadingCalendar') }}
-          </span>
         </div>
         <p class="text-xs text-[#5C5A54] dark:text-[#9A9E99]">
           {{ t('reservations.clickSlotHint') }}
@@ -264,8 +267,37 @@ onMounted(() => {
       </div>
     </div>
 
+    <!-- Initial loading skeleton matching desktop (4-col) & mobile (tabbed) calendar footprints -->
+    <div v-if="chargers.length === 0 && (chargersLoading || loading)" aria-busy="true">
+      <div class="md:hidden">
+        <div class="grid grid-cols-2 gap-1.5 border-b border-[#DFDDD4] bg-[#F4F3EE] p-3 dark:border-[#262B28] dark:bg-[#1B1F1D]/60">
+          <div v-for="n in 4" :key="n" class="h-12 animate-pulse rounded-md bg-[#EAE8E1] dark:bg-[#262C29]" />
+        </div>
+        <div class="h-[440px] space-y-2 p-3">
+          <div v-for="row in 10" :key="row" class="h-8 w-full animate-pulse rounded bg-[#EAE8E1]/70 dark:bg-[#1B1F1D]" />
+        </div>
+      </div>
+
+      <div class="hidden md:block">
+        <div
+          class="grid border-b border-[#DFDDD4] bg-[#F4F3EE]/80 dark:border-[#262B28] dark:bg-[#1B1F1D]/60"
+          style="grid-template-columns: 64px repeat(4, minmax(0, 1fr))"
+        >
+          <div class="border-r border-[#DFDDD4] p-3 dark:border-[#262B28]" />
+          <div v-for="n in 4" :key="n" class="space-y-1.5 border-r border-[#DFDDD4] px-3 py-2.5 last:border-r-0 dark:border-[#262B28]">
+            <div class="h-3.5 w-16 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#262C29]" />
+            <div class="h-3.5 w-28 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#262C29]" />
+            <div class="h-3 w-20 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#262C29]" />
+          </div>
+        </div>
+        <div class="h-[500px] space-y-2 p-3">
+          <div v-for="row in 12" :key="row" class="h-8 w-full animate-pulse rounded bg-[#EAE8E1]/60 dark:bg-[#1B1F1D]" />
+        </div>
+      </div>
+    </div>
+
     <!-- Mobile single-charger tabbed timeline (zero horizontal scroll) -->
-    <div v-if="chargers.length > 0" class="md:hidden">
+    <div v-else-if="chargers.length > 0" class="md:hidden">
       <div class="grid grid-cols-2 gap-1.5 border-b border-[#DFDDD4] bg-[#F4F3EE] p-3 dark:border-[#262B28] dark:bg-[#1B1F1D]/60">
         <button
           v-for="ch in chargers"
@@ -401,7 +433,11 @@ onMounted(() => {
     </div>
 
     <!-- Desktop & tablet 4-charger side-by-side grid -->
-    <div data-testid="desktop-calendar-grid" class="hidden overflow-x-auto md:block">
+    <div
+      v-if="chargers.length > 0 || !(chargersLoading || loading)"
+      data-testid="desktop-calendar-grid"
+      class="hidden overflow-x-auto md:block"
+    >
       <div class="min-w-[700px]">
         <!-- Charger column headers -->
         <div

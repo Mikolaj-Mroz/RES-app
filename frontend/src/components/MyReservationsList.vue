@@ -89,8 +89,18 @@ function exportCsv(): void {
       </div>
     </div>
 
-    <div v-if="loading" class="space-y-2 p-4 sm:p-5">
-      <div class="h-16 animate-pulse rounded-md bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+    <div v-if="loading" class="p-4 sm:p-5" aria-busy="true">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-2">
+          <div class="h-4 w-44 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          <div class="h-3 w-56 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          <div class="h-3.5 w-48 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="h-10 w-16 animate-pulse rounded-md bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          <div class="h-10 w-28 animate-pulse rounded-md bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+        </div>
+      </div>
     </div>
 
     <div

@@ -274,6 +274,9 @@ async function handleSubmit(): Promise<void> {
         :disabled="chargers.length === 0 || submitting"
         class="min-h-10 w-full rounded-md border border-[#DFDDD4] bg-[#FDFCFA] px-3 py-2 text-sm text-[#171614] outline-none transition-colors duration-150 ease-out focus-visible:border-[#0F7652] focus-visible:ring-2 focus-visible:ring-[#0F7652]/30 dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]"
       >
+        <option v-if="chargers.length === 0" value="" disabled>
+          {{ t('reservations.loadingChargers') }}
+        </option>
         <option v-for="c in chargers" :key="c.id" :value="c.id">
           {{ c.code }} · {{ c.name }} ({{ c.powerKw }} kW · {{ c.connectorType }}) — {{ c.location }}
           {{ busyChargerIds.has(c.id) ? ` [${t('reservations.chargerBusyTag')}]` : '' }}
