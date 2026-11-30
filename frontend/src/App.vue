@@ -317,7 +317,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <div class="min-h-screen overflow-x-hidden bg-[#F8F9FA] text-slate-900 dark:bg-[#0B0D11] dark:text-slate-100">
     <AppHeader
       :timezone="timezone"
       :stale-data="isStale"
@@ -325,33 +325,48 @@ onMounted(() => {
       @retry="refreshAll"
     />
 
-    <main class="mx-auto max-w-7xl space-y-8 px-3 py-5 sm:space-y-10 sm:px-6 sm:py-8">
+    <main class="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:px-6 sm:py-6">
+      <div
+        class="grid divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#12151B]"
+      >
+        <div class="lg:col-span-7">
+          <div v-if="mixLoading && !energyMix" class="space-y-3 p-4 sm:p-5">
+            <div class="h-5 w-48 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
+            <div class="h-52 w-full animate-pulse rounded-md bg-slate-100 sm:h-60 dark:bg-[#181C24]" />
+          </div>
+          <CleanEnergyTrendChart
+            v-else-if="energyMix && energyMix.forecastSeries.length > 0"
+            :series="energyMix.forecastSeries"
+            :optimal-window="optimalWindow"
+            :timezone="timezone"
+          />
+          <div v-else class="flex h-full min-h-48 items-center p-4 text-sm text-slate-500 sm:p-5 dark:text-slate-400">
+            {{ t('mix.noData') }}
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <OptimalWindowCard
+            :duration-hours="selectedDuration"
+            :chargers="chargers"
+            :selected-charger-id="selectedOptimalChargerId"
+            :window-data="optimalWindow"
+            :timezone="timezone"
+            :loading="optimalLoading"
+            :error-code="optimalErrorCode"
+            @update:duration-hours="handleDurationChange"
+            @update:selected-charger-id="handleOptimalChargerChange"
+            @book-window="handleBookWindow"
+            @retry="loadOptimalWindow(selectedDuration, selectedOptimalChargerId)"
+          />
+        </div>
+      </div>
+
       <EnergyMixSection
         :days="energyMix?.days ?? []"
         :loading="mixLoading"
         :error-code="mixErrorCode"
         @retry="loadEnergyMix"
-      />
-
-      <CleanEnergyTrendChart
-        v-if="energyMix && energyMix.forecastSeries.length > 0"
-        :series="energyMix.forecastSeries"
-        :optimal-window="optimalWindow"
-        :timezone="timezone"
-      />
-
-      <OptimalWindowCard
-        :duration-hours="selectedDuration"
-        :chargers="chargers"
-        :selected-charger-id="selectedOptimalChargerId"
-        :window-data="optimalWindow"
-        :timezone="timezone"
-        :loading="optimalLoading"
-        :error-code="optimalErrorCode"
-        @update:duration-hours="handleDurationChange"
-        @update:selected-charger-id="handleOptimalChargerChange"
-        @book-window="handleBookWindow"
-        @retry="loadOptimalWindow(selectedDuration, selectedOptimalChargerId)"
       />
 
       <section id="reservations" class="space-y-5 pt-2">

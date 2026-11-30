@@ -55,78 +55,70 @@ function onChargerChange(event: Event): void {
 </script>
 
 <template>
-  <section
-    class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900"
-  >
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-      <div class="space-y-3">
-        <div class="flex items-center gap-2.5">
-          <div
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-          >
-            <BatteryCharging class="h-5 w-5" />
-          </div>
-          <div>
-            <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-              {{ t('optimal.title') }}
-            </h2>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-          <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {{ t('optimal.durationLabel') }}
-            </span>
-            <div class="grid w-full grid-cols-6 rounded-xl bg-slate-100 p-1 sm:inline-flex sm:w-auto dark:bg-slate-950">
-              <button
-                v-for="hours in durations"
-                :key="hours"
-                type="button"
-                class="min-h-10 rounded-lg px-2 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none sm:min-w-10 sm:px-3"
-                :class="
-                  durationHours === hours
-                    ? 'bg-white text-slate-900 shadow-xs ring-1 ring-emerald-500/40 dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                "
-                @click="emit('update:durationHours', hours)"
-              >
-                {{ t('optimal.hoursShort', { n: hours }) }}
-              </button>
-            </div>
-          </div>
-
-          <div v-if="(chargers ?? []).length > 0" class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-            <label
-              for="optimal-charger-select"
-              class="text-xs font-semibold text-slate-600 dark:text-slate-300"
-            >
-              {{ t('optimal.chargerLabel') }}
-            </label>
-            <select
-              id="optimal-charger-select"
-              :value="selectedChargerId ?? ''"
-              class="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:w-auto dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
-              @change="onChargerChange"
-            >
-              <option value="">{{ t('optimal.anyCharger') }}</option>
-              <option v-for="c in chargers" :key="c.id" :value="c.id">
-                {{ c.code }} · {{ c.name }} ({{ c.powerKw }} kW)
-              </option>
-            </select>
-          </div>
-        </div>
+  <section class="flex h-full flex-col justify-between gap-4 p-4 sm:p-5">
+    <div class="space-y-4">
+      <div class="flex items-center gap-2">
+        <BatteryCharging class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+          {{ t('optimal.title') }}
+        </h2>
       </div>
 
+      <div class="space-y-3">
+        <div class="space-y-1.5">
+          <span class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+            {{ t('optimal.durationLabel') }}
+          </span>
+          <div class="grid grid-cols-6 gap-1 rounded-md bg-slate-100/70 p-1 dark:bg-[#181C24]">
+            <button
+              v-for="hours in durations"
+              :key="hours"
+              type="button"
+              class="min-h-10 rounded px-2 py-1 text-xs font-semibold tabular-nums transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+              :class="
+                durationHours === hours
+                  ? 'bg-white text-slate-900 ring-1 ring-emerald-600/40 dark:bg-[#222733] dark:text-white dark:ring-emerald-500/40'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              "
+              @click="emit('update:durationHours', hours)"
+            >
+              {{ t('optimal.hoursShort', { n: hours }) }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="(chargers ?? []).length > 0" class="space-y-1.5">
+          <label
+            for="optimal-charger-select"
+            class="block text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
+            {{ t('optimal.chargerLabel') }}
+          </label>
+          <select
+            id="optimal-charger-select"
+            :value="selectedChargerId ?? ''"
+            class="min-h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 outline-none transition-colors duration-150 ease-out focus-visible:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-slate-800 dark:bg-[#181C24] dark:text-slate-100"
+            @change="onChargerChange"
+          >
+            <option value="">{{ t('optimal.anyCharger') }}</option>
+            <option v-for="c in chargers" :key="c.id" :value="c.id">
+              {{ c.code }} · {{ c.name }} ({{ c.powerKw }} kW)
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-200 pt-4 dark:border-slate-800/80">
       <div
         v-if="loading"
-        class="h-24 w-full animate-pulse rounded-xl bg-slate-100 lg:w-80 dark:bg-slate-800/70"
+        class="h-24 w-full animate-pulse rounded-md bg-slate-100 dark:bg-[#181C24]"
       />
 
       <div
         v-else-if="errorCode"
         role="alert"
-        class="flex items-center justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
       >
         <span class="inline-flex items-center gap-2 font-medium">
           <AlertCircle class="h-4 w-4 shrink-0" />
@@ -134,45 +126,47 @@ function onChargerChange(event: Event): void {
         </span>
         <button
           type="button"
-          class="min-h-10 rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white transition hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none"
+          class="min-h-10 rounded-md bg-rose-600 px-3 py-1.5 font-semibold text-white transition-colors duration-150 ease-out hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none"
           @click="emit('retry')"
         >
           {{ t('app.retry') }}
         </button>
       </div>
 
-      <div
-        v-else-if="windowData && formattedRange"
-        class="flex flex-col gap-4 rounded-xl bg-emerald-50/75 p-4 sm:flex-row sm:items-center dark:bg-emerald-950/35"
-      >
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-              <CalendarClock class="h-3.5 w-3.5" />
-              {{ t('optimal.bestWindow') }}
-            </span>
-            <span
-              v-if="crossesMidnight"
-              class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
-            >
-              <MoonStar class="h-3 w-3" />
-              {{ t('optimal.crossesMidnight') }}
-            </span>
+      <div v-else-if="windowData && formattedRange" class="space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <CalendarClock class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                {{ t('optimal.bestWindow') }}
+              </span>
+              <span
+                v-if="crossesMidnight"
+                class="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-[#181C24] dark:text-slate-300"
+              >
+                <MoonStar class="h-3 w-3" />
+                {{ t('optimal.crossesMidnight') }}
+              </span>
+            </div>
+            <p class="font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+              {{ formattedRange.start }} → {{ formattedRange.end }}
+            </p>
           </div>
-          <p class="font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
-            {{ formattedRange.start }} → {{ formattedRange.end }}
-          </p>
-          <p class="text-xs text-slate-600 dark:text-slate-300">
-            {{ t('optimal.cleanAverage') }}:
-            <span class="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+
+          <div class="shrink-0 text-right">
+            <p class="font-mono text-2xl font-bold leading-none tabular-nums text-emerald-700 dark:text-emerald-400">
               {{ windowData.cleanEnergyPercentage.toFixed(1) }}%
-            </span>
-          </p>
+            </p>
+            <p class="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {{ t('optimal.cleanAverage') }}
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
-          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] dark:focus-visible:ring-offset-slate-900"
+          class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-[#12151B]"
           @click="onBookClick"
         >
           <span>{{ t('optimal.bookCta') }}</span>

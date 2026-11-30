@@ -142,24 +142,24 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
 </script>
 
 <template>
-  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">{{ t('mix.trendTitle') }}</h3>
-      </div>
-      <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:gap-4 dark:text-slate-300">
+  <section class="flex h-full flex-col justify-between p-4 sm:p-5">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+        {{ t('mix.trendTitle') }}
+      </h2>
+      <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:gap-4 dark:text-slate-400">
         <span class="inline-flex items-center gap-1.5">
-          <span class="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          <span class="h-2 w-2 rounded-xs bg-emerald-500" />
           {{ t('mix.trendLegendClean') }}
         </span>
         <span v-if="optimalIndices" class="inline-flex items-center gap-1.5">
-          <span class="h-3 w-3 rounded-xs border border-dashed border-emerald-500 bg-emerald-500/20" />
+          <span class="h-2.5 w-2.5 rounded-xs border border-dashed border-emerald-500 bg-emerald-500/20" />
           {{ t('mix.trendLegendOptimal') }}
         </span>
       </div>
     </div>
 
-    <div class="h-52 w-full sm:h-64">
+    <div class="h-52 w-full sm:h-60">
       <Line
         v-if="series.length > 0"
         :data="chartData"
