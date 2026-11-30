@@ -369,12 +369,12 @@ onMounted(() => {
         @retry="loadEnergyMix"
       />
 
-      <section id="reservations" class="space-y-5 pt-2">
-        <div>
-          <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <section id="reservations" class="space-y-4">
+        <div class="space-y-0.5">
+          <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
             {{ t('reservations.sectionTitle') }}
           </h2>
-          <p class="text-sm text-slate-600 dark:text-slate-400">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
             {{ t('reservations.sectionSubtitle') }}
           </p>
         </div>
@@ -382,14 +382,14 @@ onMounted(() => {
         <div
           v-if="reservationActionError"
           role="alert"
-          class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
+          class="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
         >
           <AlertCircle class="h-4 w-4 shrink-0" />
           <span>{{ t(`errors.${reservationActionError}`, t('errors.GENERIC')) }}</span>
         </div>
 
-        <div class="grid items-start gap-6 lg:grid-cols-12">
-          <div class="space-y-6 lg:col-span-5">
+        <div class="grid items-start gap-5 lg:grid-cols-12">
+          <div class="space-y-5 lg:col-span-5">
             <ReservationForm
               :chargers="chargers"
               :active-reservations="calendarReservations"
