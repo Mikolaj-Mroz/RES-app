@@ -75,7 +75,7 @@ onUnmounted(() => {
     >
       <div
         v-if="reservation"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-4 backdrop-blur-xs sm:items-center"
+        class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-4 sm:items-center"
         @click.self="!submitting && emit('cancel')"
       >
         <div
@@ -84,32 +84,28 @@ onUnmounted(() => {
           aria-modal="true"
           aria-labelledby="cancel-dialog-title"
           aria-describedby="cancel-dialog-desc"
-          class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+          class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-5 shadow-lg sm:p-6 dark:border-slate-800/80 dark:bg-[#12151B]"
         >
-          <div class="flex items-start gap-3">
-            <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
-            >
-              <AlertTriangle class="h-5 w-5" />
-            </div>
-            <div class="space-y-1">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <AlertTriangle class="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
               <h3 id="cancel-dialog-title" class="text-base font-bold text-slate-900 dark:text-white">
                 {{ t('reservations.confirmCancelTitle') }}
               </h3>
-              <p id="cancel-dialog-desc" class="text-sm text-slate-600 dark:text-slate-300">
-                {{ t('reservations.confirmCancelBody') }}
-              </p>
             </div>
+            <p id="cancel-dialog-desc" class="text-sm text-slate-600 dark:text-slate-300">
+              {{ t('reservations.confirmCancelBody') }}
+            </p>
           </div>
 
           <div
-            class="mt-4 rounded-xl bg-slate-100/80 px-3.5 py-3 text-xs dark:bg-slate-950/70"
+            class="mt-4 rounded-md bg-slate-100/70 px-3.5 py-3 text-xs dark:bg-[#181C24]"
           >
             <p class="font-semibold text-slate-900 dark:text-white">
               <span class="font-mono text-emerald-700 dark:text-emerald-400">{{ reservation.chargerCode }}</span>
               · {{ reservation.chargerName }}
             </p>
-            <p class="mt-1 font-mono text-slate-600 dark:text-slate-300">
+            <p class="mt-1 font-mono tabular-nums text-slate-600 dark:text-slate-300">
               {{ formatSlotDateTime(reservation.startTime, locale, timezone) }} →
               {{ formatSlotDateTime(reservation.endTime, locale, timezone) }}
               ({{ t('optimal.hoursShort', { n: reservation.durationHours }) }})
@@ -121,7 +117,7 @@ onUnmounted(() => {
               ref="keepButtonRef"
               type="button"
               :disabled="submitting"
-              class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              class="inline-flex min-h-11 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors duration-150 ease-out hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none disabled:opacity-50 dark:border-slate-800 dark:bg-[#12151B] dark:text-slate-200 dark:hover:bg-[#181C24]"
               @click="emit('cancel')"
             >
               {{ t('reservations.keepBooking') }}
@@ -130,7 +126,7 @@ onUnmounted(() => {
             <button
               type="button"
               :disabled="submitting"
-              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50 dark:focus-visible:ring-offset-slate-900"
+              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50 dark:focus-visible:ring-offset-[#12151B]"
               @click="emit('confirm', reservation.id)"
             >
               <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
