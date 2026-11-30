@@ -74,7 +74,9 @@
     "loadingChargers": "Ładowanie ładowarek…",
     "loadingCalendar": "Odświeżanie harmonogramu…",
     "allChargersBusy": "Wszystkie ładowarki są już zajęte w tym optymalnym oknie. Wybierz inny termin lub długość ładowania.",
-    "chargerBusyTag": "Zajęta"
+    "chargerBusyTag": "Zajęta",
+    "prefilledBanner": "Wypełniono z Optymalnego Okna",
+    "summaryLabel": "Wybrany termin"
   },
   "fuels": {
     "wind": "Wiatr",

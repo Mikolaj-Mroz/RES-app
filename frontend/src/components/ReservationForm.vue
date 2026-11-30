@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { AlertCircle, CheckCircle2, PlugZap } from 'lucide-vue-next'
+import { AlertCircle, CheckCircle2, PlugZap, Sparkles } from 'lucide-vue-next'
 import { ApiRequestError, createReservation } from '../api/client'
 import type { Charger, Reservation } from '../types/api'
 import {
+  addDaysToDateIso,
+  formatLocalDateLabel,
   formatSlotDateTime,
   HALF_HOUR_OPTIONS,
   instantToLocalDateAndSlot,
   nextUpcomingLocalSlot,
+  toLocalDateKey,
   zonedLocalToUtcMs,
 } from '../utils/time'
 
@@ -53,8 +56,18 @@ const submitting = ref<boolean>(false)
 const formErrorKey = ref<string | null>(null)
 const formCustomError = ref<string | null>(null)
 const confirmedReservation = ref<Reservation | null>(null)
+const prefilledFromOptimal = ref<boolean>(false)
 
 const durations = [1, 2, 3, 4, 5, 6]
+
+const quickDays = computed(() => {
+  const todayIso = toLocalDateKey(new Date().toISOString(), props.timezone)
+  return [
+    { offset: 0, dateIso: todayIso, label: t('mix.today') },
+    { offset: 1, dateIso: addDaysToDateIso(todayIso, 1), label: t('mix.tomorrow') },
+    { offset: 2, dateIso: addDaysToDateIso(todayIso, 2), label: t('mix.dayAfter') },
+  ]
+})
 
 watch(
   () => props.chargers,
@@ -77,6 +90,7 @@ watch(
     formErrorKey.value = null
     formCustomError.value = null
     confirmedReservation.value = null
+    prefilledFromOptimal.value = true
 
     const busySet = new Set(prefill.busyChargerIds ?? [])
     if (prefill.explicitChargerId) {
@@ -102,6 +116,7 @@ watch(
     formErrorKey.value = null
     formCustomError.value = null
     confirmedReservation.value = null
+    prefilledFromOptimal.value = false
   }
 )
 
@@ -138,6 +153,15 @@ const busyChargerIds = computed<Set<string>>(() => {
   return busy
 })
 
+const formattedStartPreview = computed(() => {
+  if (!computedRange.value) return '—'
+  return formatSlotDateTime(
+    new Date(computedRange.value.startMs).toISOString(),
+    locale.value,
+    props.timezone
+  )
+})
+
 const formattedEndPreview = computed(() => {
   if (!computedRange.value) return '—'
   return formatSlotDateTime(
@@ -146,6 +170,10 @@ const formattedEndPreview = computed(() => {
     props.timezone
   )
 })
+
+const selectedCharger = computed(() =>
+  props.chargers.find((c) => c.id === selectedChargerId.value) ?? null
+)
 
 async function handleSubmit(): Promise<void> {
   if (!selectedChargerId.value || !computedRange.value) return
@@ -184,15 +212,26 @@ async function handleSubmit(): Promise<void> {
     class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
     @submit.prevent="handleSubmit"
   >
-    <div class="flex items-center gap-2.5">
-      <div
-        class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-      >
-        <PlugZap class="h-5 w-5" />
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div
+          class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+        >
+          <PlugZap class="h-5 w-5" />
+        </div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">
+          {{ t('reservations.formTitle') }}
+        </h3>
       </div>
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">
-        {{ t('reservations.formTitle') }}
-      </h3>
+
+      <span
+        v-if="prefilledFromOptimal"
+        data-testid="optimal-prefill-badge"
+        class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+      >
+        <Sparkles class="h-3 w-3" />
+        {{ t('reservations.prefilledBanner') }}
+      </span>
     </div>
 
     <div class="space-y-1.5">
@@ -212,35 +251,62 @@ async function handleSubmit(): Promise<void> {
       </select>
     </div>
 
-    <div class="grid gap-3 sm:grid-cols-2">
-      <div class="space-y-1.5">
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <label for="booking-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
           {{ t('reservations.dateLabel') }}
         </label>
-        <input
-          id="booking-date"
-          v-model="dateIso"
-          type="date"
-          required
-          :disabled="submitting"
-          class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-        />
+        <div class="flex flex-wrap gap-1">
+          <button
+            v-for="qd in quickDays"
+            :key="qd.dateIso"
+            type="button"
+            class="rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition"
+            :class="
+              dateIso === qd.dateIso
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-800'
+            "
+            @click="dateIso = qd.dateIso"
+          >
+            {{ qd.label }}
+          </button>
+        </div>
       </div>
 
-      <div class="space-y-1.5">
-        <label for="booking-time" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-          {{ t('reservations.timeLabel') }}
-        </label>
-        <select
-          id="booking-time"
-          v-model="hhmm"
-          :disabled="submitting"
-          class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-        >
-          <option v-for="opt in HALF_HOUR_OPTIONS" :key="opt" :value="opt">
-            {{ opt }}
-          </option>
-        </select>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="space-y-1">
+          <input
+            id="booking-date"
+            v-model="dateIso"
+            type="date"
+            required
+            :disabled="submitting"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+          />
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            {{ dateIso ? formatLocalDateLabel(dateIso, locale) : '—' }}
+          </p>
+        </div>
+
+        <div class="space-y-1">
+          <label for="booking-time" class="sr-only">
+            {{ t('reservations.timeLabel') }}
+          </label>
+          <select
+            id="booking-time"
+            v-model="hhmm"
+            :disabled="submitting"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+          >
+            <option v-for="opt in HALF_HOUR_OPTIONS" :key="opt" :value="opt">
+              {{ opt }}
+            </option>
+          </select>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            {{ t('reservations.timeLabel') }}
+          </p>
+        </div>
       </div>
     </div>
 
@@ -264,10 +330,18 @@ async function handleSubmit(): Promise<void> {
           {{ t('optimal.hoursShort', { n: hrs }) }}
         </button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">
-        {{ t('reservations.estimatedEnd') }}:
-        <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">{{ formattedEndPreview }}</span>
-      </p>
+      <div
+        data-testid="booking-window-summary"
+        class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/70"
+      >
+        <span class="font-semibold text-slate-500 dark:text-slate-400">
+          {{ t('reservations.summaryLabel') }}:
+        </span>
+        <p class="mt-0.5 font-mono font-semibold text-slate-800 dark:text-slate-100">
+          <span v-if="selectedCharger" class="text-emerald-700 dark:text-emerald-400">{{ selectedCharger.code }} · </span>
+          {{ formattedStartPreview }} → {{ formattedEndPreview }}
+        </p>
+      </div>
     </div>
 
     <div

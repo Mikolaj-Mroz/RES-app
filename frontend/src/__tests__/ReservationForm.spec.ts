@@ -61,6 +61,8 @@ describe('ReservationForm', () => {
     expect((wrapper.find('#booking-charger').element as HTMLSelectElement).value).toBe(chargers[1].id)
     expect((wrapper.find('#booking-date').element as HTMLInputElement).value).toBe('2099-05-10')
     expect((wrapper.find('#booking-time').element as HTMLSelectElement).value).toBe('13:30')
+    expect(wrapper.find('[data-testid="optimal-prefill-badge"]').text()).toContain('Pre-filled from Optimal Window')
+    expect(wrapper.find('[data-testid="booking-window-summary"]').text()).toMatch(/May 10|10 May/)
 
     // Auto-switches to first available charger when currently selected charger is busy
     await wrapper.setProps({

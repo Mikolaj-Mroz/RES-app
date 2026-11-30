@@ -74,7 +74,9 @@
     "loadingChargers": "Loading chargers…",
     "loadingCalendar": "Refreshing schedule…",
     "allChargersBusy": "All chargers are already booked during this optimal window. Try another time slot or duration.",
-    "chargerBusyTag": "Occupied"
+    "chargerBusyTag": "Occupied",
+    "prefilledBanner": "Pre-filled from Optimal Window",
+    "summaryLabel": "Selected window"
   },
   "fuels": {
     "wind": "Wind",

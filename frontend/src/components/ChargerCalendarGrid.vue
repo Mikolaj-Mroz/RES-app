@@ -163,7 +163,7 @@ onMounted(() => {
           :aria-label="t('reservations.dateLabel')"
           @input="emit('update:selectedDate', ($event.target as HTMLInputElement).value)"
         />
-        <span class="hidden text-xs font-semibold text-slate-500 xl:inline dark:text-slate-400">
+        <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
           {{ formatLocalDateLabel(selectedDate, locale) }}
         </span>
       </div>
