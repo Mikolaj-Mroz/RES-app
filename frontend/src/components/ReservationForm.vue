@@ -32,6 +32,13 @@ export interface CalendarSlotPayload {
   hhmm: string
 }
 
+export interface DraftReservationPreview {
+  chargerId: string
+  startMs: number
+  endMs: number
+  dateIso: string
+}
+
 const props = defineProps<{
   chargers: Charger[]
   activeReservations?: Reservation[]
@@ -42,6 +49,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   created: [reservation: Reservation]
+  'preview-change': [preview: DraftReservationPreview | null]
 }>()
 
 const { t, locale } = useI18n()
@@ -136,6 +144,23 @@ const computedRange = computed(() => {
   const endMs = startMs + durationHours.value * 3_600_000
   return { startMs, endMs }
 })
+
+watch(
+  [selectedChargerId, computedRange, dateIso],
+  ([chargerId, range, currentDate]) => {
+    if (!chargerId || !range || !currentDate) {
+      emit('preview-change', null)
+      return
+    }
+    emit('preview-change', {
+      chargerId,
+      startMs: range.startMs,
+      endMs: range.endMs,
+      dateIso: currentDate,
+    })
+  },
+  { immediate: true }
+)
 
 const busyChargerIds = computed<Set<string>>(() => {
   const busy = new Set<string>()

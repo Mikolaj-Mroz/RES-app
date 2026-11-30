@@ -21,6 +21,7 @@ import MyReservationsList from './components/MyReservationsList.vue'
 import OptimalWindowCard from './components/OptimalWindowCard.vue'
 import ReservationForm, {
   type CalendarSlotPayload,
+  type DraftReservationPreview,
   type OptimalPrefillPayload,
 } from './components/ReservationForm.vue'
 import ToastBanner, { type ToastNotice } from './components/ToastBanner.vue'
@@ -82,8 +83,10 @@ function dismissToast(): void {
 
 let prefillSeq = 0
 let slotSeq = 0
+let lastFormDateIso: string | null = null
 const optimalPrefill = ref<OptimalPrefillPayload | null>(null)
 const calendarSlotSelection = ref<CalendarSlotPayload | null>(null)
+const draftPreview = ref<DraftReservationPreview | null>(null)
 
 const isStale = computed(() => Boolean(energyMix.value?.staleData || optimalWindow.value?.staleData))
 
@@ -226,6 +229,17 @@ function handleCalendarDateChange(dateIso: string): void {
 function handleSelectCalendarSlot(payload: { chargerId: string; dateIso: string; hhmm: string }): void {
   slotSeq += 1
   calendarSlotSelection.value = { seq: slotSeq, ...payload }
+}
+
+function handlePreviewChange(preview: DraftReservationPreview | null): void {
+  draftPreview.value = preview
+  if (preview && preview.dateIso !== lastFormDateIso) {
+    lastFormDateIso = preview.dateIso
+    if (preview.dateIso !== selectedCalendarDate.value) {
+      selectedCalendarDate.value = preview.dateIso
+      void loadCalendarReservations()
+    }
+  }
 }
 
 function handleFocusBooking(): void {
@@ -432,6 +446,7 @@ onMounted(() => {
               :optimal-prefill="optimalPrefill"
               :calendar-slot-selection="calendarSlotSelection"
               @created="handleReservationCreated"
+              @preview-change="handlePreviewChange"
             />
             <MyReservationsList
               :reservations="myReservations"
@@ -451,6 +466,7 @@ onMounted(() => {
               :timezone="timezone"
               :loading="calendarLoading"
               :cancelling-id="cancellingId"
+              :preview="draftPreview"
               @update:selected-date="handleCalendarDateChange"
               @select-slot="handleSelectCalendarSlot"
               @cancel-reservation="requestCancelReservation"

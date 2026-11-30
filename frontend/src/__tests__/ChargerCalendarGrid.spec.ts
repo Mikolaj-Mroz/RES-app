@@ -130,4 +130,49 @@ describe('ChargerCalendarGrid', () => {
     expect(label.text()).not.toBe('Today')
     expect(label.text()).toContain('Jun')
   })
+
+  it('renders a live reservation preview block and flags overlap conflicts', () => {
+    const startMs = Date.parse('2099-06-15T14:00:00Z')
+    const endMs = Date.parse('2099-06-15T16:00:00Z')
+
+    const freeWrapper = mount(ChargerCalendarGrid, {
+      global: { plugins: [i18n] },
+      props: {
+        chargers,
+        reservations,
+        selectedDate: '2099-06-15',
+        timezone: 'UTC',
+        loading: false,
+        cancellingId: null,
+        preview: { chargerId: 'c3', startMs, endMs, dateIso: '2099-06-15' },
+      },
+    })
+
+    const freePreview = freeWrapper.find('[data-testid="calendar-preview-block"]')
+    expect(freePreview.exists()).toBe(true)
+    expect(freePreview.text()).toContain('Preview')
+    expect(freePreview.text()).toContain('14:00–16:00')
+
+    const conflictWrapper = mount(ChargerCalendarGrid, {
+      global: { plugins: [i18n] },
+      props: {
+        chargers,
+        reservations,
+        selectedDate: '2099-06-15',
+        timezone: 'UTC',
+        loading: false,
+        cancellingId: null,
+        preview: {
+          chargerId: 'c1',
+          startMs: Date.parse('2099-06-15T11:00:00Z'),
+          endMs: Date.parse('2099-06-15T13:00:00Z'),
+          dateIso: '2099-06-15',
+        },
+      },
+    })
+
+    const conflictPreview = conflictWrapper.find('[data-testid="calendar-preview-block"]')
+    expect(conflictPreview.exists()).toBe(true)
+    expect(conflictPreview.text()).toContain('Conflict')
+  })
 })

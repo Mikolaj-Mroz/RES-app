@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CalendarDays, ChevronLeft, ChevronRight, Lock, X } from 'lucide-vue-next'
 import type { Charger, Reservation } from '../types/api'
+import type { DraftReservationPreview } from './ReservationForm.vue'
 import {
   addDaysToDateIso,
   formatLocalDateLabel,
@@ -22,6 +23,7 @@ const props = defineProps<{
   timezone: string
   loading: boolean
   cancellingId: string | null
+  preview?: DraftReservationPreview | null
 }>()
 
 const emit = defineEmits<{
@@ -108,6 +110,51 @@ function buildBookingsByCharger(rowHeight: number): Record<string, PositionedBoo
 const desktopBookingsByCharger = computed(() => buildBookingsByCharger(DESKTOP_ROW_HEIGHT))
 const mobileBookingsByCharger = computed(() => buildBookingsByCharger(MOBILE_ROW_HEIGHT))
 
+interface PositionedPreview {
+  chargerId: string
+  topPx: number
+  heightPx: number
+  compact: boolean
+  hasConflict: boolean
+  timeLabel: string
+}
+
+function buildPreview(rowHeight: number): PositionedPreview | null {
+  const p = props.preview
+  if (!p || !p.chargerId || p.endMs <= p.startMs) return null
+
+  const clippedStart = Math.max(p.startMs, dayBounds.value.startMs)
+  const clippedEnd = Math.min(p.endMs, dayBounds.value.endMs)
+  if (clippedEnd <= clippedStart) return null
+
+  const hasConflict = props.reservations.some((res) => {
+    if (res.status !== 'ACTIVE' || res.chargerId !== p.chargerId) return false
+    const resStart = Date.parse(res.startTime)
+    const resEnd = Date.parse(res.endTime)
+    return resStart < p.endMs && resEnd > p.startMs
+  })
+
+  const topPx = ((clippedStart - dayBounds.value.startMs) / 1_800_000) * rowHeight + 2
+  const heightPx = Math.max(28, ((clippedEnd - clippedStart) / 1_800_000) * rowHeight - 4)
+  const timeLabel = `${formatSlotTime(new Date(p.startMs).toISOString(), locale.value, props.timezone)}–${formatSlotTime(
+    new Date(p.endMs).toISOString(),
+    locale.value,
+    props.timezone
+  )}`
+
+  return {
+    chargerId: p.chargerId,
+    topPx,
+    heightPx,
+    compact: heightPx < 48,
+    hasConflict,
+    timeLabel,
+  }
+}
+
+const desktopPreview = computed(() => buildPreview(DESKTOP_ROW_HEIGHT))
+const mobilePreview = computed(() => buildPreview(MOBILE_ROW_HEIGHT))
+
 const todayIso = computed(() => toLocalDateKey(new Date().toISOString(), props.timezone))
 
 const isViewingToday = computed(() => props.selectedDate === todayIso.value)
@@ -166,6 +213,10 @@ onMounted(() => {
           <span class="inline-flex items-center gap-1.5">
             <span class="h-2.5 w-2.5 rounded-xs bg-[#A39E93] dark:bg-[#49514C]" />
             {{ t('reservations.occupied') }}
+          </span>
+          <span v-if="desktopPreview" class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-xs border border-dashed border-[#0F7652] bg-[#0F7652]/15 dark:border-[#22A876] dark:bg-[#22A876]/20" />
+            {{ t('reservations.preview') }}
           </span>
         </div>
 
@@ -320,6 +371,24 @@ onMounted(() => {
                 <span class="font-mono text-[11px] tabular-nums opacity-85">{{ item.timeLabel }}</span>
               </template>
             </div>
+
+            <!-- Live draft reservation preview (mobile) -->
+            <div
+              v-if="mobilePreview && mobilePreview.chargerId === activeMobileCharger.id"
+              class="pointer-events-none absolute inset-x-1.5 z-15 flex overflow-hidden rounded-md border-2 border-dashed px-2.5 text-xs"
+              :class="[
+                mobilePreview.compact ? 'flex-row items-center justify-between gap-2 py-0.5' : 'flex-col justify-between py-1',
+                mobilePreview.hasConflict
+                  ? 'border-rose-600 bg-rose-500/12 text-rose-900 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-200'
+                  : 'border-[#0F7652] bg-[#0F7652]/12 text-[#0B3D2B] dark:border-[#22A876] dark:bg-[#22A876]/15 dark:text-[#D1FAE5]',
+              ]"
+              :style="{ top: `${mobilePreview.topPx}px`, height: `${mobilePreview.heightPx}px` }"
+            >
+              <span class="truncate font-semibold">
+                {{ mobilePreview.hasConflict ? t('reservations.previewConflict') : t('reservations.preview') }}
+              </span>
+              <span class="font-mono text-[11px] tabular-nums opacity-90">{{ mobilePreview.timeLabel }}</span>
+            </div>
           </div>
 
           <div
@@ -460,6 +529,25 @@ onMounted(() => {
                   </div>
                   <span class="font-mono text-[11px] tabular-nums opacity-85">{{ item.timeLabel }}</span>
                 </template>
+              </div>
+
+              <!-- Live draft reservation preview (desktop) -->
+              <div
+                v-if="desktopPreview && desktopPreview.chargerId === ch.id"
+                data-testid="calendar-preview-block"
+                class="pointer-events-none absolute inset-x-1 z-15 flex overflow-hidden rounded-md border-2 border-dashed px-2 text-xs"
+                :class="[
+                  desktopPreview.compact ? 'flex-row items-center justify-between gap-1 py-0.5' : 'flex-col justify-between py-1',
+                  desktopPreview.hasConflict
+                    ? 'border-rose-600 bg-rose-500/12 text-rose-900 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-200'
+                    : 'border-[#0F7652] bg-[#0F7652]/12 text-[#0B3D2B] dark:border-[#22A876] dark:bg-[#22A876]/15 dark:text-[#D1FAE5]',
+                ]"
+                :style="{ top: `${desktopPreview.topPx}px`, height: `${desktopPreview.heightPx}px` }"
+              >
+                <span class="truncate font-semibold">
+                  {{ desktopPreview.hasConflict ? t('reservations.previewConflict') : t('reservations.preview') }}
+                </span>
+                <span class="font-mono text-[11px] tabular-nums opacity-90">{{ desktopPreview.timeLabel }}</span>
               </div>
             </div>
 

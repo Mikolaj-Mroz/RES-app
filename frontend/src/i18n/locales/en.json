@@ -61,6 +61,8 @@
     "nextDay": "Next day",
     "yours": "Your booking",
     "occupied": "Occupied",
+    "preview": "Preview",
+    "previewConflict": "Conflict",
     "cancel": "Cancel booking",
     "mineTitle": "My Reservations",
     "noBookings": "Your booked charging sessions will appear here.",
