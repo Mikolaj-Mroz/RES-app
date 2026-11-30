@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArcElement, Chart as ChartJS, Tooltip, type ChartData, type ChartOptions } from 'chart.js'
 import { Doughnut } from 'vue-chartjs'
-import { ChevronDown, ChevronUp, Leaf, Sparkles } from 'lucide-vue-next'
+import { ChevronDown, ChevronUp, Leaf } from 'lucide-vue-next'
 import type { DayEnergyMix } from '../types/api'
 import { FUEL_META_LIST, getFuelMeta } from '../utils/fuels'
 import { formatLocalDateLabel } from '../utils/time'
@@ -59,7 +59,7 @@ const chartData = computed<ChartData<'doughnut'>>(() => {
         backgroundColor: nonZero.map((f) => f.meta.color),
         borderWidth: 2,
         borderColor: 'transparent',
-        hoverOffset: 4,
+        hoverOffset: 3,
       },
     ],
   }
@@ -82,60 +82,58 @@ const chartOptions: ChartOptions<'doughnut'> = {
 
 <template>
   <article
-    class="flex flex-col rounded-2xl border bg-white p-5 shadow-xs transition dark:bg-slate-900"
-    :class="
-      day.cleanestDay
-        ? 'border-emerald-500 ring-1 ring-emerald-500/30 dark:border-emerald-400'
-        : 'border-slate-200 dark:border-slate-800'
-    "
+    class="flex flex-col p-4 sm:p-5"
+    :class="day.cleanestDay ? 'border-t-2 border-t-emerald-600 dark:border-t-emerald-500' : ''"
   >
     <div class="flex items-start justify-between gap-2">
       <div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">{{ relativeTitle }}</h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ relativeTitle }}</h3>
         <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ dateSubtitle }}</p>
       </div>
       <div class="flex flex-col items-end gap-1">
         <span
           v-if="day.cleanestDay"
-          class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+          class="inline-flex items-center rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
         >
-          <Sparkles class="h-3 w-3" />
           {{ t('mix.cleanestBadge') }}
         </span>
         <span
           v-if="day.partial"
-          class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
+          class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:bg-[#181C24] dark:text-slate-300"
         >
           {{ t('mix.partialBadge', { count: day.intervalCount, expected: day.expectedIntervals }) }}
         </span>
       </div>
     </div>
 
-    <div v-if="day.intervalCount === 0" class="my-8 text-center text-sm text-slate-500 dark:text-slate-400">
+    <div v-if="day.intervalCount === 0" class="my-6 text-left text-xs text-slate-500 dark:text-slate-400">
       {{ t('mix.noData') }}
     </div>
 
     <template v-else>
-      <div class="relative mx-auto my-4 h-44 w-44">
-        <Doughnut :data="chartData" :options="chartOptions" />
-        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span class="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-            {{ day.cleanEnergyPercentage.toFixed(1) }}%
-          </span>
-          <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+      <div class="my-4 flex items-center gap-4">
+        <div class="h-24 w-24 shrink-0">
+          <Doughnut :data="chartData" :options="chartOptions" />
+        </div>
+
+        <div class="min-w-0 space-y-0.5">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
             {{ t('mix.cleanShare') }}
-          </span>
+          </p>
+          <p class="font-mono text-2xl font-bold leading-tight tabular-nums text-emerald-700 dark:text-emerald-400">
+            {{ day.cleanEnergyPercentage.toFixed(1) }}%
+          </p>
         </div>
       </div>
 
-      <ul class="mt-3 space-y-2 pt-2 text-xs">
+      <ul class="space-y-1.5 border-t border-slate-100 pt-3 text-xs dark:border-slate-800/70">
         <li
           v-for="item in visibleFuels"
           :key="item.key"
           class="flex items-center justify-between gap-2"
         >
           <span class="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-            <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ backgroundColor: item.meta.color }" />
+            <span class="h-2 w-2 shrink-0 rounded-xs" :style="{ backgroundColor: item.meta.color }" />
             <span>{{ t(`fuels.${item.key}`, item.key) }}</span>
             <Leaf
               v-if="item.meta.isClean"
@@ -152,7 +150,7 @@ const chartOptions: ChartOptions<'doughnut'> = {
       <button
         v-if="orderedFuels.length > 4"
         type="button"
-        class="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1 rounded-xl text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        class="mt-2 inline-flex min-h-10 w-full items-center justify-start gap-1 rounded-md px-1 text-xs font-semibold text-slate-600 transition-colors duration-150 ease-out hover:bg-slate-100/80 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-400 dark:hover:bg-[#181C24] dark:hover:text-slate-100"
         @click="showAllSources = !showAllSources"
       >
         <span>
