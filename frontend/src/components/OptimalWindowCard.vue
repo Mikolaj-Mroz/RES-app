@@ -78,7 +78,7 @@ function onChargerChange(event: Event): void {
               :class="
                 durationHours === hours
                   ? 'bg-[#FDFCFA] text-[#171614] ring-1 ring-[#0F7652]/40 dark:bg-[#262C29] dark:text-[#F2F1EC] dark:ring-[#22A876]/40'
-                  : 'text-[#5C5A54] hover:text-[#171614] dark:text-[#9A9E99] dark:hover:text-[#F2F1EC]'
+                  : 'text-[#5C5A54] hover:bg-[#FDFCFA]/60 hover:text-[#171614] dark:text-[#9A9E99] dark:hover:bg-[#262C29]/60 dark:hover:text-[#F2F1EC]'
               "
               @click="emit('update:durationHours', hours)"
             >

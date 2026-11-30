@@ -270,7 +270,7 @@ async function handleSubmit(): Promise<void> {
             :class="
               dateIso === qd.dateIso
                 ? 'border-[#0F7652] bg-[#E6F2EC] text-[#0F7652] dark:border-[#22A876] dark:bg-[#0F7652]/25 dark:text-[#6EE7B7]'
-                : 'border-[#DFDDD4] bg-[#F4F3EE] text-[#5C5A54] hover:bg-[#EAE8E1] dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#9A9E99] dark:hover:text-[#F2F1EC]'
+                : 'border-[#DFDDD4] bg-[#F4F3EE] text-[#5C5A54] hover:bg-[#EAE8E1] hover:text-[#171614] dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#9A9E99] dark:hover:bg-[#262C29] dark:hover:text-[#F2F1EC]'
             "
             @click="dateIso = qd.dateIso"
           >
@@ -330,7 +330,7 @@ async function handleSubmit(): Promise<void> {
           :class="
             durationHours === hrs
               ? 'bg-[#FDFCFA] text-[#171614] ring-1 ring-[#0F7652]/40 dark:bg-[#262C29] dark:text-[#F2F1EC] dark:ring-[#22A876]/40'
-              : 'text-[#5C5A54] hover:text-[#171614] dark:text-[#9A9E99] dark:hover:text-[#F2F1EC]'
+              : 'text-[#5C5A54] hover:bg-[#FDFCFA]/60 hover:text-[#171614] dark:text-[#9A9E99] dark:hover:bg-[#262C29]/60 dark:hover:text-[#F2F1EC]'
           "
           @click="durationHours = hrs"
         >

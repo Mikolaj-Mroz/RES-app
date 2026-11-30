@@ -277,7 +277,7 @@ onMounted(() => {
                   :disabled="cancellingId === item.reservation.id"
                   :title="t('reservations.cancel')"
                   :aria-label="t('reservations.cancel')"
-                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#FDFCFA] px-2 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300"
+                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#FDFCFA] px-2 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
                   @click.stop="emit('cancelReservation', item.reservation.id)"
                 >
                   <X class="h-3 w-3" />
@@ -294,7 +294,7 @@ onMounted(() => {
                     v-if="item.reservation.isMine"
                     type="button"
                     :disabled="cancellingId === item.reservation.id"
-                    class="inline-flex min-h-7 shrink-0 items-center gap-1 rounded bg-[#FDFCFA] px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300"
+                    class="inline-flex min-h-7 shrink-0 items-center gap-1 rounded bg-[#FDFCFA] px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
                     @click.stop="emit('cancelReservation', item.reservation.id)"
                   >
                     <X class="h-3 w-3" />
