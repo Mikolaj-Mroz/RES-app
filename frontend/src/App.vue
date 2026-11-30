@@ -43,6 +43,7 @@ const mixLoading = ref<boolean>(true)
 const mixErrorCode = ref<string | null>(null)
 
 const selectedDuration = ref<number>(3)
+const selectedOptimalChargerId = ref<string | null>(null)
 const optimalWindow = ref<OptimalWindowResponse | null>(null)
 const optimalLoading = ref<boolean>(true)
 const optimalErrorCode = ref<string | null>(null)
@@ -81,12 +82,13 @@ async function loadEnergyMix(): Promise<void> {
   }
 }
 
-async function loadOptimalWindow(hours: number): Promise<void> {
+async function loadOptimalWindow(hours: number, chargerId: string | null = selectedOptimalChargerId.value): Promise<void> {
   optimalLoading.value = true
   optimalErrorCode.value = null
   try {
-    optimalWindow.value = await fetchOptimalWindow(hours)
+    optimalWindow.value = await fetchOptimalWindow(hours, chargerId)
   } catch (err) {
+    optimalWindow.value = null
     optimalErrorCode.value = toErrorCode(err)
   } finally {
     optimalLoading.value = false
@@ -147,16 +149,49 @@ async function refreshAll(): Promise<void> {
 
 function handleDurationChange(hours: number): void {
   selectedDuration.value = hours
-  void loadOptimalWindow(hours)
+  void loadOptimalWindow(hours, selectedOptimalChargerId.value)
 }
 
-function handleBookWindow(prefill: OptimalBookingPrefill): void {
-  prefillSeq += 1
-  optimalPrefill.value = { seq: prefillSeq, ...prefill }
+function handleOptimalChargerChange(chargerId: string | null): void {
+  selectedOptimalChargerId.value = chargerId
+  void loadOptimalWindow(selectedDuration.value, chargerId)
+}
+
+async function handleBookWindow(prefill: OptimalBookingPrefill): Promise<void> {
   const targetDate = toLocalDateKey(prefill.startTime, timezone.value)
   if (targetDate !== selectedCalendarDate.value) {
     selectedCalendarDate.value = targetDate
     void loadCalendarReservations()
+  }
+
+  let busyChargerIds: string[] = []
+  let suggestedChargerId: string | null = null
+  let allChargersBusy = false
+
+  try {
+    const endIso = new Date(
+      Date.parse(prefill.startTime) + prefill.durationHours * 3_600_000
+    ).toISOString()
+    const overlapping = await fetchCalendarReservations(prefill.startTime, endIso)
+    const busySet = new Set(
+      overlapping.filter((r) => r.status === 'ACTIVE').map((r) => r.chargerId)
+    )
+    busyChargerIds = Array.from(busySet)
+    const firstFree = chargers.value.find((c) => !busySet.has(c.id))
+    suggestedChargerId = firstFree?.id ?? null
+    allChargersBusy = chargers.value.length > 0 && !firstFree
+  } catch {
+    // Fall back to time/duration pre-fill if availability lookup fails
+  }
+
+  prefillSeq += 1
+  optimalPrefill.value = {
+    seq: prefillSeq,
+    ...prefill,
+    explicitChargerId: prefill.chargerId ?? null,
+    suggestedChargerId,
+    busyChargerIds,
+    allChargersBusy,
   }
   document.getElementById('reservations')?.scrollIntoView({ behavior: 'smooth' })
 }
@@ -179,7 +214,12 @@ function handleIncludeCancelledChange(val: boolean): void {
 
 async function handleReservationCreated(): Promise<void> {
   reservationActionError.value = null
-  await refreshBookings()
+  await Promise.all([
+    refreshBookings(),
+    selectedOptimalChargerId.value
+      ? loadOptimalWindow(selectedDuration.value, selectedOptimalChargerId.value)
+      : Promise.resolve(),
+  ])
 }
 
 async function handleCancelReservation(reservationId: string): Promise<void> {
@@ -187,7 +227,12 @@ async function handleCancelReservation(reservationId: string): Promise<void> {
   reservationActionError.value = null
   try {
     await cancelReservation(reservationId)
-    await refreshBookings()
+    await Promise.all([
+      refreshBookings(),
+      selectedOptimalChargerId.value
+        ? loadOptimalWindow(selectedDuration.value, selectedOptimalChargerId.value)
+        : Promise.resolve(),
+    ])
   } catch (err) {
     reservationActionError.value = toErrorCode(err)
   } finally {
@@ -226,13 +271,16 @@ onMounted(() => {
 
       <OptimalWindowCard
         :duration-hours="selectedDuration"
+        :chargers="chargers"
+        :selected-charger-id="selectedOptimalChargerId"
         :window-data="optimalWindow"
         :timezone="timezone"
         :loading="optimalLoading"
         :error-code="optimalErrorCode"
         @update:duration-hours="handleDurationChange"
+        @update:selected-charger-id="handleOptimalChargerChange"
         @book-window="handleBookWindow"
-        @retry="loadOptimalWindow(selectedDuration)"
+        @retry="loadOptimalWindow(selectedDuration, selectedOptimalChargerId)"
       />
 
       <section id="reservations" class="space-y-5 pt-2">
@@ -258,6 +306,7 @@ onMounted(() => {
           <div class="space-y-6 lg:col-span-5">
             <ReservationForm
               :chargers="chargers"
+              :active-reservations="calendarReservations"
               :timezone="timezone"
               :optimal-prefill="optimalPrefill"
               :calendar-slot-selection="calendarSlotSelection"

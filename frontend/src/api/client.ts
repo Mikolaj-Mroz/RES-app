@@ -60,8 +60,14 @@ export function fetchEnergyMix(timezone: string): Promise<EnergyMixResponse> {
   return requestJson<EnergyMixResponse>(`/api/energy-mix?${qs.toString()}`)
 }
 
-export function fetchOptimalWindow(durationHours: number): Promise<OptimalWindowResponse> {
+export function fetchOptimalWindow(
+  durationHours: number,
+  chargerId?: string | null
+): Promise<OptimalWindowResponse> {
   const qs = new URLSearchParams({ durationHours: String(durationHours) })
+  if (chargerId) {
+    qs.set('chargerId', chargerId)
+  }
   return requestJson<OptimalWindowResponse>(`/api/optimal-window?${qs.toString()}`)
 }
 

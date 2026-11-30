@@ -30,6 +30,8 @@
     "title": "Najlepsze okno ładowania",
     "subtitle": "Wyszukuje najczystszy ciągły blok ładowania w ciągu najbliższych 48 godzin",
     "durationLabel": "Czas ładowania",
+    "chargerLabel": "Ładowarka",
+    "anyCharger": "Dowolna ładowarka (najlepsza w sieci)",
     "hoursShort": "{n}h",
     "bestWindow": "Rekomendowany termin",
     "cleanAverage": "Średni udział czystej energii",
@@ -70,7 +72,9 @@
     "cancelling": "Anulowanie…",
     "estimatedEnd": "Koniec o",
     "loadingChargers": "Ładowanie ładowarek…",
-    "loadingCalendar": "Odświeżanie harmonogramu…"
+    "loadingCalendar": "Odświeżanie harmonogramu…",
+    "allChargersBusy": "Wszystkie ładowarki są już zajęte w tym optymalnym oknie. Wybierz inny termin lub długość ładowania.",
+    "chargerBusyTag": "Zajęta"
   },
   "fuels": {
     "wind": "Wiatr",
@@ -93,6 +97,7 @@
     "ALREADY_CANCELLED": "Ta rezerwacja została już anulowana.",
     "UPSTREAM_UNAVAILABLE": "Zewnętrzne API Carbon Intensity jest obecnie niedostępne.",
     "INSUFFICIENT_FORECAST_DATA": "Brak wystarczających ciągłych danych prognozy dla tej długości ładowania.",
+    "NO_AVAILABLE_OPTIMAL_WINDOW": "Brak wolnego ciągłego okna dla tej ładowarki w ciągu najbliższych 48 godzin.",
     "INVALID_TIMEZONE": "Strefa czasowa przeglądarki została odrzucona przez serwer.",
     "NETWORK_ERROR": "Brak połączenia z serwerem backendowym. Sprawdź, czy API działa.",
     "GENERIC": "Wystąpił błąd. Spróbuj ponownie."

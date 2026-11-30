@@ -61,6 +61,32 @@ describe('ReservationForm', () => {
     expect((wrapper.find('#booking-charger').element as HTMLSelectElement).value).toBe(chargers[1].id)
     expect((wrapper.find('#booking-date').element as HTMLInputElement).value).toBe('2099-05-10')
     expect((wrapper.find('#booking-time').element as HTMLSelectElement).value).toBe('13:30')
+
+    // Auto-switches to first available charger when currently selected charger is busy
+    await wrapper.setProps({
+      optimalPrefill: {
+        seq: 2,
+        startTime: '2099-05-10T15:00:00Z',
+        durationHours: 2,
+        busyChargerIds: [chargers[1].id],
+        suggestedChargerId: chargers[0].id,
+        allChargersBusy: false,
+      },
+    })
+    expect((wrapper.find('#booking-charger').element as HTMLSelectElement).value).toBe(chargers[0].id)
+
+    // Warns immediately when all chargers are occupied during the optimal window
+    await wrapper.setProps({
+      optimalPrefill: {
+        seq: 3,
+        startTime: '2099-05-10T18:00:00Z',
+        durationHours: 2,
+        busyChargerIds: [chargers[0].id, chargers[1].id],
+        suggestedChargerId: null,
+        allChargersBusy: true,
+      },
+    })
+    expect(wrapper.find('[role="alert"]').text()).toContain('All chargers are already booked')
   })
 
   it('rejects past slot client-side without calling API and renders 409 conflict banner', async () => {

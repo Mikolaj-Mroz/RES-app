@@ -8,11 +8,22 @@ describe('OptimalWindowCard', () => {
     setAppLocale('en')
   })
 
-  it('displays formatted optimal window, emits duration change, and emits bookWindow payload', async () => {
+  it('displays formatted optimal window, emits duration & charger changes, and emits bookWindow payload', async () => {
     const wrapper = mount(OptimalWindowCard, {
       global: { plugins: [i18n] },
       props: {
         durationHours: 3,
+        chargers: [
+          {
+            id: 'c1',
+            code: 'CHG-01',
+            name: 'EcoFast Bay #1',
+            location: 'London',
+            powerKw: 150,
+            connectorType: 'CCS2',
+          },
+        ],
+        selectedChargerId: 'c1',
         timezone: 'UTC',
         loading: false,
         errorCode: null,
@@ -34,6 +45,9 @@ describe('OptimalWindowCard', () => {
     await fiveHourBtn!.trigger('click')
     expect(wrapper.emitted('update:durationHours')?.[0]).toEqual([5])
 
+    await wrapper.find('#optimal-charger-select').setValue('')
+    expect(wrapper.emitted('update:selectedChargerId')?.[0]).toEqual([null])
+
     const bookBtn = wrapper.findAll('button').find((b) => b.text().includes('Book this optimal window'))
     expect(bookBtn).toBeDefined()
     await bookBtn!.trigger('click')
@@ -41,6 +55,7 @@ describe('OptimalWindowCard', () => {
       {
         startTime: '2026-11-27T23:00:00Z',
         durationHours: 3,
+        chargerId: 'c1',
       },
     ])
   })
