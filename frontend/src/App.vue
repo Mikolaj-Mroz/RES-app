@@ -59,7 +59,6 @@ const calendarLoading = ref<boolean>(true)
 
 const myReservations = ref<Reservation[]>([])
 const myLoading = ref<boolean>(true)
-const includeCancelled = ref<boolean>(false)
 const cancellingId = ref<string | null>(null)
 const pendingCancelReservation = ref<Reservation | null>(null)
 const reservationActionError = ref<string | null>(null)
@@ -148,7 +147,7 @@ async function loadCalendarReservations(): Promise<void> {
 async function loadMyReservations(): Promise<void> {
   myLoading.value = true
   try {
-    myReservations.value = await fetchMyReservations(includeCancelled.value)
+    myReservations.value = await fetchMyReservations(false)
   } catch (err) {
     reservationActionError.value = toErrorCode(err)
   } finally {
@@ -227,11 +226,6 @@ function handleCalendarDateChange(dateIso: string): void {
 function handleSelectCalendarSlot(payload: { chargerId: string; dateIso: string; hhmm: string }): void {
   slotSeq += 1
   calendarSlotSelection.value = { seq: slotSeq, ...payload }
-}
-
-function handleIncludeCancelledChange(val: boolean): void {
-  includeCancelled.value = val
-  void loadMyReservations()
 }
 
 function handleFocusBooking(): void {
@@ -391,11 +385,9 @@ onMounted(() => {
             />
             <MyReservationsList
               :reservations="myReservations"
-              :include-cancelled="includeCancelled"
               :timezone="timezone"
               :loading="myLoading"
               :cancelling-id="cancellingId"
-              @update:include-cancelled="handleIncludeCancelledChange"
               @cancel-reservation="requestCancelReservation"
               @focus-booking="handleFocusBooking"
             />

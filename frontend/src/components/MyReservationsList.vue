@@ -12,14 +12,12 @@ import { formatSlotDateTime } from '../utils/time'
 
 const props = defineProps<{
   reservations: Reservation[]
-  includeCancelled: boolean
   timezone: string
   loading: boolean
   cancellingId: string | null
 }>()
 
 const emit = defineEmits<{
-  'update:includeCancelled': [value: boolean]
   cancelReservation: [reservationId: string]
   focusBooking: []
 }>()
@@ -90,16 +88,6 @@ function exportCsv(): void {
         </button>
       </div>
     </div>
-
-    <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-      <input
-        type="checkbox"
-        :checked="includeCancelled"
-        class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:bg-slate-950"
-        @change="emit('update:includeCancelled', ($event.target as HTMLInputElement).checked)"
-      />
-      <span>{{ t('reservations.showCancelled') }}</span>
-    </label>
 
     <div v-if="loading" class="space-y-2">
       <div class="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />

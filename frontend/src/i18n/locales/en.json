@@ -63,7 +63,6 @@
     "occupied": "Occupied",
     "cancel": "Cancel booking",
     "mineTitle": "My Reservations",
-    "showCancelled": "Show cancelled",
     "noBookings": "Your booked charging sessions will appear here.",
     "createFirstCta": "Book first session",
     "toastBooked": "Reserved {code} ({range}).",
