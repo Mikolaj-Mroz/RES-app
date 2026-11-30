@@ -16,6 +16,7 @@ export interface OptimalPrefillPayload {
   seq: number
   startTime: string
   durationHours: number
+  explicitChargerId?: string | null
   suggestedChargerId?: string | null
   busyChargerIds?: string[]
   allChargersBusy?: boolean
@@ -78,7 +79,9 @@ watch(
     confirmedReservation.value = null
 
     const busySet = new Set(prefill.busyChargerIds ?? [])
-    if (prefill.allChargersBusy) {
+    if (prefill.explicitChargerId) {
+      selectedChargerId.value = prefill.explicitChargerId
+    } else if (prefill.allChargersBusy) {
       formCustomError.value = t('reservations.allChargersBusy')
     } else if (
       prefill.suggestedChargerId &&

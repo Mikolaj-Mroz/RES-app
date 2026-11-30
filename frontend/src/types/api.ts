@@ -73,4 +73,5 @@ export interface ApiErrorBody {
 export interface OptimalBookingPrefill {
   startTime: string
   durationHours: number
+  chargerId?: string | null
 }

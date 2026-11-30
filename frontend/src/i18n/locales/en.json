@@ -30,6 +30,8 @@
     "title": "Optimal Charging Window",
     "subtitle": "Finds the cleanest contiguous charging slot within the next 48 hours",
     "durationLabel": "Charging duration",
+    "chargerLabel": "Charger",
+    "anyCharger": "Any charger (grid best)",
     "hoursShort": "{n}h",
     "bestWindow": "Recommended window",
     "cleanAverage": "Average clean share",
@@ -95,6 +97,7 @@
     "ALREADY_CANCELLED": "This reservation is already cancelled.",
     "UPSTREAM_UNAVAILABLE": "UK Carbon Intensity API is currently unavailable.",
     "INSUFFICIENT_FORECAST_DATA": "Not enough contiguous forecast slots to cover that duration.",
+    "NO_AVAILABLE_OPTIMAL_WINDOW": "No free contiguous window is available for this charger in the next 48 hours.",
     "INVALID_TIMEZONE": "Browser timezone was rejected by the server.",
     "NETWORK_ERROR": "Could not reach the backend API. Make sure the server is running.",
     "GENERIC": "Something went wrong. Please try again."

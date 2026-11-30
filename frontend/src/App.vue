@@ -43,6 +43,7 @@ const mixLoading = ref<boolean>(true)
 const mixErrorCode = ref<string | null>(null)
 
 const selectedDuration = ref<number>(3)
+const selectedOptimalChargerId = ref<string | null>(null)
 const optimalWindow = ref<OptimalWindowResponse | null>(null)
 const optimalLoading = ref<boolean>(true)
 const optimalErrorCode = ref<string | null>(null)
@@ -81,12 +82,13 @@ async function loadEnergyMix(): Promise<void> {
   }
 }
 
-async function loadOptimalWindow(hours: number): Promise<void> {
+async function loadOptimalWindow(hours: number, chargerId: string | null = selectedOptimalChargerId.value): Promise<void> {
   optimalLoading.value = true
   optimalErrorCode.value = null
   try {
-    optimalWindow.value = await fetchOptimalWindow(hours)
+    optimalWindow.value = await fetchOptimalWindow(hours, chargerId)
   } catch (err) {
+    optimalWindow.value = null
     optimalErrorCode.value = toErrorCode(err)
   } finally {
     optimalLoading.value = false
@@ -147,7 +149,12 @@ async function refreshAll(): Promise<void> {
 
 function handleDurationChange(hours: number): void {
   selectedDuration.value = hours
-  void loadOptimalWindow(hours)
+  void loadOptimalWindow(hours, selectedOptimalChargerId.value)
+}
+
+function handleOptimalChargerChange(chargerId: string | null): void {
+  selectedOptimalChargerId.value = chargerId
+  void loadOptimalWindow(selectedDuration.value, chargerId)
 }
 
 async function handleBookWindow(prefill: OptimalBookingPrefill): Promise<void> {
@@ -181,6 +188,7 @@ async function handleBookWindow(prefill: OptimalBookingPrefill): Promise<void> {
   optimalPrefill.value = {
     seq: prefillSeq,
     ...prefill,
+    explicitChargerId: prefill.chargerId ?? null,
     suggestedChargerId,
     busyChargerIds,
     allChargersBusy,
@@ -206,7 +214,12 @@ function handleIncludeCancelledChange(val: boolean): void {
 
 async function handleReservationCreated(): Promise<void> {
   reservationActionError.value = null
-  await refreshBookings()
+  await Promise.all([
+    refreshBookings(),
+    selectedOptimalChargerId.value
+      ? loadOptimalWindow(selectedDuration.value, selectedOptimalChargerId.value)
+      : Promise.resolve(),
+  ])
 }
 
 async function handleCancelReservation(reservationId: string): Promise<void> {
@@ -214,7 +227,12 @@ async function handleCancelReservation(reservationId: string): Promise<void> {
   reservationActionError.value = null
   try {
     await cancelReservation(reservationId)
-    await refreshBookings()
+    await Promise.all([
+      refreshBookings(),
+      selectedOptimalChargerId.value
+        ? loadOptimalWindow(selectedDuration.value, selectedOptimalChargerId.value)
+        : Promise.resolve(),
+    ])
   } catch (err) {
     reservationActionError.value = toErrorCode(err)
   } finally {
@@ -253,13 +271,16 @@ onMounted(() => {
 
       <OptimalWindowCard
         :duration-hours="selectedDuration"
+        :chargers="chargers"
+        :selected-charger-id="selectedOptimalChargerId"
         :window-data="optimalWindow"
         :timezone="timezone"
         :loading="optimalLoading"
         :error-code="optimalErrorCode"
         @update:duration-hours="handleDurationChange"
+        @update:selected-charger-id="handleOptimalChargerChange"
         @book-window="handleBookWindow"
-        @retry="loadOptimalWindow(selectedDuration)"
+        @retry="loadOptimalWindow(selectedDuration, selectedOptimalChargerId)"
       />
 
       <section id="reservations" class="space-y-5 pt-2">
