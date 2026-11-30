@@ -219,13 +219,13 @@ async function handleSubmit(): Promise<void> {
 
 <template>
   <form
-    class="space-y-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800/80 dark:bg-[#12151B]"
+    class="space-y-4 rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] p-4 sm:p-5 dark:border-[#262B28] dark:bg-[#141715]"
     @submit.prevent="handleSubmit"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <PlugZap class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">
+        <PlugZap class="h-5 w-5 shrink-0 text-[#0F7652] dark:text-[#22A876]" />
+        <h3 class="text-base font-bold text-[#171614] dark:text-[#F2F1EC]">
           {{ t('reservations.formTitle') }}
         </h3>
       </div>
@@ -233,21 +233,21 @@ async function handleSubmit(): Promise<void> {
       <span
         v-if="prefilledFromOptimal"
         data-testid="optimal-prefill-badge"
-        class="inline-flex items-center rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
+        class="inline-flex items-center rounded bg-[#E6F2EC] px-2 py-0.5 text-[11px] font-semibold text-[#0F7652] dark:bg-[#0F7652]/25 dark:text-[#6EE7B7]"
       >
         {{ t('reservations.prefilledBanner') }}
       </span>
     </div>
 
     <div class="space-y-1.5">
-      <label for="booking-charger" class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+      <label for="booking-charger" class="block text-xs font-medium text-[#5C5A54] dark:text-[#9A9E99]">
         {{ t('reservations.chargerLabel') }}
       </label>
       <select
         id="booking-charger"
         v-model="selectedChargerId"
         :disabled="chargers.length === 0 || submitting"
-        class="min-h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-150 ease-out focus-visible:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-slate-800 dark:bg-[#181C24] dark:text-white"
+        class="min-h-10 w-full rounded-md border border-[#DFDDD4] bg-[#FDFCFA] px-3 py-2 text-sm text-[#171614] outline-none transition-colors duration-150 ease-out focus-visible:border-[#0F7652] focus-visible:ring-2 focus-visible:ring-[#0F7652]/30 dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]"
       >
         <option v-for="c in chargers" :key="c.id" :value="c.id">
           {{ c.code }} · {{ c.name }} ({{ c.powerKw }} kW · {{ c.connectorType }}) — {{ c.location }}
@@ -258,7 +258,7 @@ async function handleSubmit(): Promise<void> {
 
     <div class="space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <label for="booking-date" class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+        <label for="booking-date" class="block text-xs font-medium text-[#5C5A54] dark:text-[#9A9E99]">
           {{ t('reservations.dateLabel') }}
         </label>
         <div class="flex flex-wrap gap-1">
@@ -266,11 +266,11 @@ async function handleSubmit(): Promise<void> {
             v-for="qd in quickDays"
             :key="qd.dateIso"
             type="button"
-            class="min-h-10 rounded border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+            class="min-h-10 rounded border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none"
             :class="
               dateIso === qd.dateIso
-                ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#181C24] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'border-[#0F7652] bg-[#E6F2EC] text-[#0F7652] dark:border-[#22A876] dark:bg-[#0F7652]/25 dark:text-[#6EE7B7]'
+                : 'border-[#DFDDD4] bg-[#F4F3EE] text-[#5C5A54] hover:bg-[#EAE8E1] dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#9A9E99] dark:hover:text-[#F2F1EC]'
             "
             @click="dateIso = qd.dateIso"
           >
@@ -287,10 +287,10 @@ async function handleSubmit(): Promise<void> {
             type="date"
             required
             :disabled="submitting"
-            class="min-h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 outline-none transition-colors duration-150 ease-out focus-visible:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-slate-800 dark:bg-[#181C24] dark:text-white"
+            class="min-h-10 w-full rounded-md border border-[#DFDDD4] bg-[#FDFCFA] px-3 py-2 font-mono text-sm tabular-nums text-[#171614] outline-none transition-colors duration-150 ease-out focus-visible:border-[#0F7652] focus-visible:ring-2 focus-visible:ring-[#0F7652]/30 dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]"
             @blur="validateSlotOnBlur"
           />
-          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <p class="text-[11px] font-medium tabular-nums text-[#5C5A54] dark:text-[#9A9E99]">
             {{ dateIso ? formatLocalDateLabel(dateIso, locale) : '—' }}
           </p>
         </div>
@@ -303,14 +303,14 @@ async function handleSubmit(): Promise<void> {
             id="booking-time"
             v-model="hhmm"
             :disabled="submitting"
-            class="min-h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 font-mono text-sm tabular-nums text-slate-900 outline-none transition-colors duration-150 ease-out focus-visible:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-slate-800 dark:bg-[#181C24] dark:text-white"
+            class="min-h-10 w-full rounded-md border border-[#DFDDD4] bg-[#FDFCFA] px-3 py-2 font-mono text-sm tabular-nums text-[#171614] outline-none transition-colors duration-150 ease-out focus-visible:border-[#0F7652] focus-visible:ring-2 focus-visible:ring-[#0F7652]/30 dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]"
             @blur="validateSlotOnBlur"
           >
             <option v-for="opt in HALF_HOUR_OPTIONS" :key="opt" :value="opt">
               {{ opt }}
             </option>
           </select>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          <p class="text-[11px] text-[#5C5A54] dark:text-[#9A9E99]">
             {{ t('reservations.timeLabel') }}
           </p>
         </div>
@@ -318,19 +318,19 @@ async function handleSubmit(): Promise<void> {
     </div>
 
     <div class="space-y-2">
-      <span class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+      <span class="block text-xs font-medium text-[#5C5A54] dark:text-[#9A9E99]">
         {{ t('reservations.durationLabel') }}
       </span>
-      <div class="grid grid-cols-6 gap-1 rounded-md bg-slate-100/70 p-1 dark:bg-[#181C24]">
+      <div class="grid grid-cols-6 gap-1 rounded-md bg-[#EAE8E1] p-1 dark:bg-[#1B1F1D]">
         <button
           v-for="hrs in durations"
           :key="hrs"
           type="button"
-          class="min-h-10 rounded py-1.5 text-xs font-semibold tabular-nums transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+          class="min-h-10 rounded py-1.5 font-mono text-xs font-semibold tabular-nums transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none"
           :class="
             durationHours === hrs
-              ? 'bg-white text-slate-900 ring-1 ring-emerald-600/40 dark:bg-[#222733] dark:text-white dark:ring-emerald-500/40'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              ? 'bg-[#FDFCFA] text-[#171614] ring-1 ring-[#0F7652]/40 dark:bg-[#262C29] dark:text-[#F2F1EC] dark:ring-[#22A876]/40'
+              : 'text-[#5C5A54] hover:text-[#171614] dark:text-[#9A9E99] dark:hover:text-[#F2F1EC]'
           "
           @click="durationHours = hrs"
         >
@@ -339,13 +339,13 @@ async function handleSubmit(): Promise<void> {
       </div>
       <div
         data-testid="booking-window-summary"
-        class="rounded-md bg-slate-100/70 px-3 py-2.5 text-xs dark:bg-[#181C24]"
+        class="rounded-md bg-[#EAE8E1]/75 px-3 py-2.5 text-xs dark:bg-[#1B1F1D]"
       >
-        <span class="font-medium text-slate-600 dark:text-slate-400">
+        <span class="font-medium text-[#5C5A54] dark:text-[#9A9E99]">
           {{ t('reservations.summaryLabel') }}:
         </span>
-        <p class="mt-0.5 font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-          <span v-if="selectedCharger" class="text-emerald-700 dark:text-emerald-400">{{ selectedCharger.code }} · </span>
+        <p class="mt-0.5 font-mono font-semibold tabular-nums text-[#171614] dark:text-[#F2F1EC]">
+          <span v-if="selectedCharger" class="text-[#0F7652] dark:text-[#22A876]">{{ selectedCharger.code }} · </span>
           {{ formattedStartPreview }} → {{ formattedEndPreview }}
         </p>
       </div>
@@ -363,7 +363,7 @@ async function handleSubmit(): Promise<void> {
     <div
       v-if="confirmedReservation"
       role="status"
-      class="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+      class="flex items-center gap-2 rounded-md border border-[#0F7652]/30 bg-[#E6F2EC] px-3 py-2.5 text-xs font-medium text-[#0F7652] dark:border-[#22A876]/40 dark:bg-[#0F7652]/20 dark:text-[#6EE7B7]"
     >
       <CheckCircle2 class="h-4 w-4 shrink-0" />
       <span>{{ t('reservations.success') }} ({{ confirmedReservation.chargerCode }})</span>
@@ -372,7 +372,7 @@ async function handleSubmit(): Promise<void> {
     <button
       type="submit"
       :disabled="submitting || !selectedChargerId"
-      class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-[#12151B]"
+      class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[#0F7652] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0B5D40] focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-[#141715]"
     >
       <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
       <span>{{ submitting ? t('reservations.submitting') : t('reservations.submit') }}</span>

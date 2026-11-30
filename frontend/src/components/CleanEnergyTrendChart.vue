@@ -61,9 +61,9 @@ const optimalBandPlugin: Plugin<'line'> = {
     const xRight = xScale.getPixelForValue(range.last) + step
 
     ctx.save()
-    ctx.fillStyle = isDark.value ? 'rgba(16, 185, 129, 0.20)' : 'rgba(16, 185, 129, 0.16)'
+    ctx.fillStyle = isDark.value ? 'rgba(34, 168, 118, 0.18)' : 'rgba(15, 118, 82, 0.12)'
     ctx.fillRect(xLeft, chartArea.top, xRight - xLeft, chartArea.bottom - chartArea.top)
-    ctx.strokeStyle = '#10b981'
+    ctx.strokeStyle = isDark.value ? '#22A876' : '#0F7652'
     ctx.lineWidth = 1.5
     ctx.setLineDash([4, 4])
     ctx.beginPath()
@@ -78,21 +78,22 @@ const optimalBandPlugin: Plugin<'line'> = {
 
 const chartData = computed<ChartData<'line'>>(() => {
   const range = optimalIndices.value
+  const accent = isDark.value ? '#22A876' : '#0F7652'
   return {
     labels: props.series.map((pt) => formatSlotDateTime(pt.from, locale.value, props.timezone)),
     datasets: [
       {
         label: t('mix.trendLegendClean'),
         data: props.series.map((pt) => pt.cleanEnergyPercentage),
-        borderColor: '#10b981',
-        backgroundColor: isDark.value ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.10)',
+        borderColor: accent,
+        backgroundColor: isDark.value ? 'rgba(34, 168, 118, 0.12)' : 'rgba(15, 118, 82, 0.08)',
         borderWidth: 2,
         fill: true,
-        tension: 0.3,
+        tension: 0.25,
         pointRadius: props.series.map((_, idx) =>
-          range && idx >= range.first && idx <= range.last ? 3.5 : 0
+          range && idx >= range.first && idx <= range.last ? 3 : 0
         ),
-        pointBackgroundColor: '#059669',
+        pointBackgroundColor: accent,
         pointHoverRadius: 5,
       },
     ],
@@ -100,8 +101,8 @@ const chartData = computed<ChartData<'line'>>(() => {
 })
 
 const chartOptions = computed<ChartOptions<'line'>>(() => {
-  const gridColor = isDark.value ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.07)'
-  const tickColor = isDark.value ? '#94a3b8' : '#64748b'
+  const gridColor = isDark.value ? 'rgba(242, 241, 236, 0.08)' : 'rgba(23, 22, 20, 0.08)'
+  const tickColor = isDark.value ? '#9A9E99' : '#5C5A54'
   return {
     responsive: true,
     maintainAspectRatio: false,
@@ -119,6 +120,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
         grid: { display: false },
         ticks: {
           color: tickColor,
+          font: { family: '"IBM Plex Mono", monospace', size: 11 },
           maxTicksLimit: 8,
           maxRotation: 0,
           callback: (_val, index) => {
@@ -133,6 +135,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
         grid: { color: gridColor },
         ticks: {
           color: tickColor,
+          font: { family: '"IBM Plex Mono", monospace', size: 11 },
           callback: (val) => `${val}%`,
         },
       },
@@ -144,16 +147,19 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
 <template>
   <section class="flex h-full flex-col justify-between p-4 sm:p-5">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-        {{ t('mix.trendTitle') }}
-      </h2>
-      <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:gap-4 dark:text-slate-400">
+      <div class="flex items-baseline gap-2">
+        <span class="font-mono text-[11px] font-semibold text-[#5C5A54] dark:text-[#9A9E99]">01</span>
+        <h2 class="text-base font-bold tracking-tight text-[#171614] dark:text-[#F2F1EC]">
+          {{ t('mix.trendTitle') }}
+        </h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-[#5C5A54] sm:gap-4 dark:text-[#9A9E99]">
         <span class="inline-flex items-center gap-1.5">
-          <span class="h-2 w-2 rounded-xs bg-emerald-500" />
+          <span class="h-2 w-2 rounded-xs bg-[#0F7652] dark:bg-[#22A876]" />
           {{ t('mix.trendLegendClean') }}
         </span>
         <span v-if="optimalIndices" class="inline-flex items-center gap-1.5">
-          <span class="h-2.5 w-2.5 rounded-xs border border-dashed border-emerald-500 bg-emerald-500/20" />
+          <span class="h-2.5 w-2.5 rounded-xs border border-dashed border-[#0F7652] bg-[#0F7652]/15 dark:border-[#22A876] dark:bg-[#22A876]/20" />
           {{ t('mix.trendLegendOptimal') }}
         </span>
       </div>

@@ -19,26 +19,26 @@ const { t } = useI18n()
 
 <template>
   <section class="space-y-3">
-    <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-      {{ t('mix.sectionTitle') }}
-    </h2>
+    <div class="flex items-baseline gap-2">
+      <span class="font-mono text-[11px] font-semibold text-[#5C5A54] dark:text-[#9A9E99]">02</span>
+      <h2 class="text-base font-bold tracking-tight text-[#171614] dark:text-[#F2F1EC]">
+        {{ t('mix.sectionTitle') }}
+      </h2>
+    </div>
 
     <div
       v-if="loading"
-      class="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#12151B]"
+      class="grid grid-cols-1 divide-y divide-[#DFDDD4] rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-[#262B28] dark:border-[#262B28] dark:bg-[#141715]"
     >
       <div v-for="n in 3" :key="n" class="space-y-4 p-4 sm:p-5">
-        <div class="h-4 w-28 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
-        <div class="flex items-center gap-4">
-          <div class="h-24 w-24 shrink-0 animate-pulse rounded-full bg-slate-100 dark:bg-[#181C24]" />
-          <div class="space-y-2">
-            <div class="h-3 w-20 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
-            <div class="h-6 w-16 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
-          </div>
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="h-4 w-24 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          <div class="h-7 w-16 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
         </div>
+        <div class="h-3.5 w-full animate-pulse rounded-xs bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
         <div class="space-y-2 pt-2">
-          <div class="h-3 w-full animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
-          <div class="h-3 w-5/6 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
+          <div class="h-3 w-full animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+          <div class="h-3 w-5/6 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
         </div>
       </div>
     </div>
@@ -54,7 +54,7 @@ const { t } = useI18n()
       </span>
       <button
         type="button"
-        class="min-h-10 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 ease-out hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none"
+        class="min-h-10 rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-100 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none dark:border-rose-800 dark:bg-[#141715] dark:text-rose-300 dark:hover:bg-rose-950/60"
         @click="emit('retry')"
       >
         {{ t('app.retry') }}
@@ -63,14 +63,14 @@ const { t } = useI18n()
 
     <div
       v-else-if="days.length === 0"
-      class="rounded-lg border border-slate-200 bg-white px-4 py-6 text-sm text-slate-500 dark:border-slate-800/80 dark:bg-[#12151B] dark:text-slate-400"
+      class="rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] px-4 py-6 text-sm text-[#5C5A54] dark:border-[#262B28] dark:bg-[#141715] dark:text-[#9A9E99]"
     >
       {{ t('mix.noData') }}
     </div>
 
     <div
       v-else
-      class="grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#12151B]"
+      class="grid grid-cols-1 divide-y divide-[#DFDDD4] overflow-hidden rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-[#262B28] dark:border-[#262B28] dark:bg-[#141715]"
     >
       <DailyMixCard
         v-for="(day, index) in days"

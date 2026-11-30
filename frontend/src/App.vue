@@ -317,7 +317,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen overflow-x-hidden bg-[#F8F9FA] text-slate-900 dark:bg-[#0B0D11] dark:text-slate-100">
+  <div class="min-h-screen overflow-x-hidden bg-[#F4F3EE] text-[#171614] dark:bg-[#0D0F0E] dark:text-[#F2F1EC]">
     <AppHeader
       :timezone="timezone"
       :stale-data="isStale"
@@ -327,17 +327,20 @@ onMounted(() => {
 
     <main class="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:px-6 sm:py-6">
       <div
-        class="grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#12151B]"
+        class="grid grid-cols-1 divide-y divide-[#DFDDD4] overflow-hidden rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-[#262B28] dark:border-[#262B28] dark:bg-[#141715]"
       >
         <div class="min-w-0 lg:col-span-7">
           <div v-if="mixLoading && !energyMix" class="space-y-3 p-4 sm:p-5">
-            <div class="h-5 w-48 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
-            <div class="h-52 w-full animate-pulse rounded-md bg-slate-100 sm:h-60 dark:bg-[#181C24]" />
+            <div class="h-5 w-48 animate-pulse rounded bg-[#EAE8E1] dark:bg-[#1B1F1D]" />
+            <div class="h-52 w-full animate-pulse rounded-md bg-[#EAE8E1] sm:h-60 dark:bg-[#1B1F1D]" />
           </div>
           <div v-else-if="mixErrorCode && !energyMix" class="flex h-full flex-col justify-between gap-4 p-4 sm:p-5">
-            <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-              {{ t('mix.trendTitle') }}
-            </h2>
+            <div class="flex items-baseline gap-2">
+              <span class="font-mono text-[11px] font-semibold text-[#5C5A54] dark:text-[#9A9E99]">01</span>
+              <h2 class="text-base font-bold tracking-tight text-[#171614] dark:text-[#F2F1EC]">
+                {{ t('mix.trendTitle') }}
+              </h2>
+            </div>
             <div
               role="alert"
               class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
@@ -348,7 +351,7 @@ onMounted(() => {
               </span>
               <button
                 type="button"
-                class="min-h-10 rounded-md border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-100 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none dark:border-rose-800 dark:bg-[#12151B] dark:text-rose-300 dark:hover:bg-rose-950/60"
+                class="min-h-10 rounded-md border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-100 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none dark:border-rose-800 dark:bg-[#141715] dark:text-rose-300 dark:hover:bg-rose-950/60"
                 @click="loadEnergyMix"
               >
                 {{ t('app.retry') }}
@@ -362,10 +365,13 @@ onMounted(() => {
             :timezone="timezone"
           />
           <div v-else class="flex h-full min-h-48 flex-col justify-between gap-3 p-4 sm:p-5">
-            <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-              {{ t('mix.trendTitle') }}
-            </h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex items-baseline gap-2">
+              <span class="font-mono text-[11px] font-semibold text-[#5C5A54] dark:text-[#9A9E99]">01</span>
+              <h2 class="text-base font-bold tracking-tight text-[#171614] dark:text-[#F2F1EC]">
+                {{ t('mix.trendTitle') }}
+              </h2>
+            </div>
+            <p class="text-sm text-[#5C5A54] dark:text-[#9A9E99]">
               {{ t('mix.noData') }}
             </p>
           </div>
@@ -397,10 +403,13 @@ onMounted(() => {
 
       <section id="reservations" class="space-y-4">
         <div class="space-y-0.5">
-          <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-            {{ t('reservations.sectionTitle') }}
-          </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-baseline gap-2">
+            <span class="font-mono text-[11px] font-semibold text-[#5C5A54] dark:text-[#9A9E99]">03</span>
+            <h2 class="text-base font-bold tracking-tight text-[#171614] dark:text-[#F2F1EC]">
+              {{ t('reservations.sectionTitle') }}
+            </h2>
+          </div>
+          <p class="text-xs text-[#5C5A54] dark:text-[#9A9E99]">
             {{ t('reservations.sectionSubtitle') }}
           </p>
         </div>

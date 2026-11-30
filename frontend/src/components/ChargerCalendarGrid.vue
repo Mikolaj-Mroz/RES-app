@@ -128,40 +128,40 @@ onMounted(() => {
 
 <template>
   <section
-    class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#12151B]"
+    class="overflow-hidden rounded-lg border border-[#DFDDD4] bg-[#FDFCFA] dark:border-[#262B28] dark:bg-[#141715]"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 dark:border-slate-800/80">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFDDD4] p-4 dark:border-[#262B28]">
       <div class="space-y-0.5">
         <div class="flex items-center gap-2">
-          <CalendarDays class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">
+          <CalendarDays class="h-5 w-5 shrink-0 text-[#0F7652] dark:text-[#22A876]" />
+          <h3 class="text-base font-bold text-[#171614] dark:text-[#F2F1EC]">
             {{ t('reservations.calendarTitle') }}
           </h3>
-          <span v-if="loading" class="text-xs text-slate-500 dark:text-slate-400">
+          <span v-if="loading" class="text-xs text-[#5C5A54] dark:text-[#9A9E99]">
             {{ t('reservations.loadingCalendar') }}
           </span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
+        <p class="text-xs text-[#5C5A54] dark:text-[#9A9E99]">
           {{ t('reservations.clickSlotHint') }}
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="mr-1 flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <div class="mr-1 flex items-center gap-3 text-xs font-medium text-[#5C5A54] dark:text-[#9A9E99]">
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-xs bg-emerald-600" />
+            <span class="h-2.5 w-2.5 rounded-xs bg-[#0F7652] dark:bg-[#22A876]" />
             {{ t('reservations.yours') }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-xs bg-slate-400 dark:bg-slate-600" />
+            <span class="h-2.5 w-2.5 rounded-xs bg-[#A39E93] dark:bg-[#49514C]" />
             {{ t('reservations.occupied') }}
           </span>
         </div>
 
-        <div class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100/70 p-0.5 dark:border-slate-800 dark:bg-[#181C24]">
+        <div class="inline-flex items-center rounded-md border border-[#DFDDD4] bg-[#EAE8E1] p-0.5 dark:border-[#262B28] dark:bg-[#1B1F1D]">
           <button
             type="button"
-            class="inline-flex h-10 w-10 items-center justify-center rounded text-slate-600 transition-colors duration-150 ease-out hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-300 dark:hover:bg-[#222733]"
+            class="inline-flex h-10 w-10 items-center justify-center rounded text-[#5C5A54] transition-colors duration-150 ease-out hover:bg-[#FDFCFA] focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none dark:text-[#9A9E99] dark:hover:bg-[#262C29]"
             :aria-label="t('reservations.prevDay')"
             @click="shiftDate(-1)"
           >
@@ -169,14 +169,14 @@ onMounted(() => {
           </button>
           <button
             type="button"
-            class="min-h-10 rounded px-3 py-1 text-xs font-semibold text-slate-700 transition-colors duration-150 ease-out hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-200 dark:hover:bg-[#222733]"
+            class="min-h-10 rounded px-3 py-1 text-xs font-semibold text-[#171614] transition-colors duration-150 ease-out hover:bg-[#FDFCFA] focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none dark:text-[#F2F1EC] dark:hover:bg-[#262C29]"
             @click="goToday"
           >
             {{ t('reservations.today') }}
           </button>
           <button
             type="button"
-            class="inline-flex h-10 w-10 items-center justify-center rounded text-slate-600 transition-colors duration-150 ease-out hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:text-slate-300 dark:hover:bg-[#222733]"
+            class="inline-flex h-10 w-10 items-center justify-center rounded text-[#5C5A54] transition-colors duration-150 ease-out hover:bg-[#FDFCFA] focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none dark:text-[#9A9E99] dark:hover:bg-[#262C29]"
             :aria-label="t('reservations.nextDay')"
             @click="shiftDate(1)"
           >
@@ -187,11 +187,11 @@ onMounted(() => {
         <input
           :value="selectedDate"
           type="date"
-          class="min-h-10 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium tabular-nums text-slate-800 transition-colors duration-150 ease-out focus-visible:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/30 focus-visible:outline-none dark:border-slate-800 dark:bg-[#181C24] dark:text-slate-200"
+          class="min-h-10 rounded-md border border-[#DFDDD4] bg-[#FDFCFA] px-2.5 py-1.5 font-mono text-xs font-medium tabular-nums text-[#171614] transition-colors duration-150 ease-out focus-visible:border-[#0F7652] focus-visible:ring-2 focus-visible:ring-[#0F7652]/30 focus-visible:outline-none dark:border-[#262B28] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]"
           :aria-label="t('reservations.dateLabel')"
           @input="emit('update:selectedDate', ($event.target as HTMLInputElement).value)"
         />
-        <span class="rounded bg-slate-100/80 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-[#181C24] dark:text-slate-200">
+        <span class="rounded bg-[#EAE8E1] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#171614] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]">
           {{ formatLocalDateLabel(selectedDate, locale) }}
         </span>
       </div>
@@ -199,20 +199,20 @@ onMounted(() => {
 
     <!-- Mobile single-charger tabbed timeline (zero horizontal scroll) -->
     <div v-if="chargers.length > 0" class="md:hidden">
-      <div class="grid grid-cols-2 gap-1.5 border-b border-slate-200 bg-slate-50 p-3 dark:border-slate-800/80 dark:bg-[#181C24]/60">
+      <div class="grid grid-cols-2 gap-1.5 border-b border-[#DFDDD4] bg-[#F4F3EE] p-3 dark:border-[#262B28] dark:bg-[#1B1F1D]/60">
         <button
           v-for="ch in chargers"
           :key="ch.id"
           type="button"
-          class="flex min-h-11 flex-col items-start rounded-md border px-3 py-2 text-left transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+          class="flex min-h-11 flex-col items-start rounded-md border px-3 py-2 text-left transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none"
           :class="
             activeMobileCharger?.id === ch.id
-              ? 'border-emerald-600 bg-white text-slate-900 dark:border-emerald-500 dark:bg-[#12151B] dark:text-white'
-              : 'border-slate-200 bg-transparent text-slate-600 dark:border-slate-800 dark:text-slate-400'
+              ? 'border-[#0F7652] bg-[#FDFCFA] text-[#171614] dark:border-[#22A876] dark:bg-[#141715] dark:text-[#F2F1EC]'
+              : 'border-[#DFDDD4] bg-transparent text-[#5C5A54] dark:border-[#262B28] dark:text-[#9A9E99]'
           "
           @click="activeMobileChargerId = ch.id"
         >
-          <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">{{ ch.code }}</span>
+          <span class="font-mono text-xs font-bold text-[#0F7652] dark:text-[#22A876]">{{ ch.code }}</span>
           <span class="w-full truncate text-[11px] font-medium">{{ ch.name }}</span>
         </button>
       </div>
@@ -225,12 +225,12 @@ onMounted(() => {
             height: `${48 * MOBILE_ROW_HEIGHT}px`,
           }"
         >
-          <div class="border-r border-slate-200 bg-slate-50/60 dark:border-slate-800/80 dark:bg-[#181C24]/40">
+          <div class="border-r border-[#DFDDD4] bg-[#F4F3EE]/60 dark:border-[#262B28] dark:bg-[#1B1F1D]/40">
             <div
               v-for="slot in HALF_HOUR_OPTIONS"
               :key="slot"
-              class="flex items-start justify-end border-b border-slate-100 pr-2 pt-1 font-mono text-[11px] tabular-nums dark:border-slate-800/60"
-              :class="slot.endsWith(':00') ? 'font-semibold text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-600'"
+              class="flex items-start justify-end border-b border-[#EAE8E1] pr-2 pt-1 font-mono text-[11px] tabular-nums dark:border-[#262B28]/60"
+              :class="slot.endsWith(':00') ? 'font-semibold text-[#5C5A54] dark:text-[#9A9E99]' : 'text-[#A39E93] dark:text-[#49514C]'"
               :style="{ height: `${MOBILE_ROW_HEIGHT}px` }"
             >
               {{ slot.endsWith(':00') ? slot : '' }}
@@ -243,11 +243,11 @@ onMounted(() => {
               :key="slot"
               type="button"
               :disabled="isSlotInPast(slot)"
-              class="block w-full border-b border-slate-100 text-left transition-colors duration-150 ease-out dark:border-slate-800/60"
+              class="block w-full border-b border-[#EAE8E1] text-left transition-colors duration-150 ease-out dark:border-[#262B28]/60"
               :class="
                 isSlotInPast(slot)
-                  ? 'cursor-not-allowed bg-slate-100/60 dark:bg-[#181C24]/70'
-                  : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
+                  ? 'cursor-not-allowed bg-[#EAE8E1]/55 dark:bg-[#1B1F1D]/70'
+                  : 'hover:bg-[#E6F2EC]/70 dark:hover:bg-[#0F7652]/20'
               "
               :style="{ height: `${MOBILE_ROW_HEIGHT}px` }"
               @click="emit('selectSlot', { chargerId: activeMobileCharger.id, dateIso: selectedDate, hhmm: slot })"
@@ -260,8 +260,8 @@ onMounted(() => {
               :class="[
                 item.compact ? 'flex-row items-center justify-between gap-2 py-0.5' : 'flex-col justify-between py-1',
                 item.reservation.isMine
-                  ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-100'
-                  : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-[#1E232D] dark:text-slate-300',
+                  ? 'border-[#0F7652] bg-[#E6F2EC] text-[#0B3D2B] dark:border-[#22A876] dark:bg-[#0F7652]/30 dark:text-[#D1FAE5]'
+                  : 'border-[#C4C0B6] bg-[#EAE8E1] text-[#5C5A54] dark:border-[#343B37] dark:bg-[#1F2421] dark:text-[#B6BAB4]',
               ]"
               :style="{ top: `${item.topPx}px`, height: `${item.heightPx}px` }"
             >
@@ -277,7 +277,7 @@ onMounted(() => {
                   :disabled="cancellingId === item.reservation.id"
                   :title="t('reservations.cancel')"
                   :aria-label="t('reservations.cancel')"
-                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-white px-2 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300"
+                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#FDFCFA] px-2 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300"
                   @click.stop="emit('cancelReservation', item.reservation.id)"
                 >
                   <X class="h-3 w-3" />
@@ -294,7 +294,7 @@ onMounted(() => {
                     v-if="item.reservation.isMine"
                     type="button"
                     :disabled="cancellingId === item.reservation.id"
-                    class="inline-flex min-h-7 shrink-0 items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300"
+                    class="inline-flex min-h-7 shrink-0 items-center gap-1 rounded bg-[#FDFCFA] px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300"
                     @click.stop="emit('cancelReservation', item.reservation.id)"
                   >
                     <X class="h-3 w-3" />
@@ -308,7 +308,7 @@ onMounted(() => {
 
           <div
             v-if="mobileNowLineTopPx !== null"
-            class="pointer-events-none absolute right-0 left-14 z-20 border-t-2 border-rose-500"
+            class="pointer-events-none absolute right-0 left-14 z-20 border-t-2 border-rose-600"
             :style="{ top: `${mobileNowLineTopPx}px` }"
           />
         </div>
@@ -320,29 +320,29 @@ onMounted(() => {
       <div class="min-w-[700px]">
         <!-- Charger column headers -->
         <div
-          class="grid border-b border-slate-200 bg-slate-50/80 dark:border-slate-800/80 dark:bg-[#181C24]/60"
+          class="grid border-b border-[#DFDDD4] bg-[#F4F3EE]/80 dark:border-[#262B28] dark:bg-[#1B1F1D]/60"
           :style="{ gridTemplateColumns: `64px repeat(${Math.max(chargers.length, 1)}, minmax(0, 1fr))` }"
         >
-          <div class="border-r border-slate-200 p-2 text-center text-[11px] font-semibold text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+          <div class="border-r border-[#DFDDD4] p-2 text-center font-mono text-[11px] font-semibold text-[#5C5A54] dark:border-[#262B28] dark:text-[#9A9E99]">
             {{ timezone.split('/').pop()?.replace('_', ' ') }}
           </div>
           <div
             v-for="ch in chargers"
             :key="ch.id"
-            class="border-r border-slate-200 px-3 py-2 last:border-r-0 dark:border-slate-800/80"
+            class="border-r border-[#DFDDD4] px-3 py-2 last:border-r-0 dark:border-[#262B28]"
           >
             <div class="flex items-center justify-between gap-1">
-              <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+              <span class="font-mono text-xs font-bold text-[#0F7652] dark:text-[#22A876]">
                 {{ ch.code }}
               </span>
-              <span class="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-700 dark:bg-[#222733] dark:text-slate-300">
+              <span class="rounded bg-[#EAE8E1] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[#5C5A54] dark:bg-[#262C29] dark:text-[#B6BAB4]">
                 {{ ch.powerKw }} kW · {{ ch.connectorType }}
               </span>
             </div>
-            <p class="truncate text-xs font-semibold text-slate-900 dark:text-white" :title="ch.name">
+            <p class="truncate text-xs font-semibold text-[#171614] dark:text-[#F2F1EC]" :title="ch.name">
               {{ ch.name }}
             </p>
-            <p class="truncate text-[11px] text-slate-500 dark:text-slate-400" :title="ch.location">
+            <p class="truncate text-[11px] text-[#5C5A54] dark:text-[#9A9E99]" :title="ch.location">
               {{ ch.location }}
             </p>
           </div>
@@ -358,12 +358,12 @@ onMounted(() => {
             }"
           >
             <!-- Time axis -->
-            <div class="border-r border-slate-200 bg-slate-50/50 dark:border-slate-800/80 dark:bg-[#181C24]/30">
+            <div class="border-r border-[#DFDDD4] bg-[#F4F3EE]/50 dark:border-[#262B28] dark:bg-[#1B1F1D]/30">
               <div
                 v-for="slot in HALF_HOUR_OPTIONS"
                 :key="slot"
-                class="flex items-start justify-end border-b border-slate-100 pr-2 pt-1 font-mono text-[11px] tabular-nums dark:border-slate-800/60"
-                :class="slot.endsWith(':00') ? 'font-semibold text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-600'"
+                class="flex items-start justify-end border-b border-[#EAE8E1] pr-2 pt-1 font-mono text-[11px] tabular-nums dark:border-[#262B28]/60"
+                :class="slot.endsWith(':00') ? 'font-semibold text-[#5C5A54] dark:text-[#9A9E99]' : 'text-[#A39E93] dark:text-[#49514C]'"
                 :style="{ height: `${DESKTOP_ROW_HEIGHT}px` }"
               >
                 {{ slot.endsWith(':00') ? slot : '' }}
@@ -374,7 +374,7 @@ onMounted(() => {
             <div
               v-for="ch in chargers"
               :key="ch.id"
-              class="relative border-r border-slate-200 last:border-r-0 dark:border-slate-800/80"
+              class="relative border-r border-[#DFDDD4] last:border-r-0 dark:border-[#262B28]"
             >
               <button
                 v-for="slot in HALF_HOUR_OPTIONS"
@@ -382,11 +382,11 @@ onMounted(() => {
                 type="button"
                 :data-testid="`slot-${ch.code}-${slot}`"
                 :disabled="isSlotInPast(slot)"
-                class="block w-full border-b border-slate-100 text-left transition-colors duration-150 ease-out dark:border-slate-800/60"
+                class="block w-full border-b border-[#EAE8E1] text-left transition-colors duration-150 ease-out dark:border-[#262B28]/60"
                 :class="
                   isSlotInPast(slot)
-                    ? 'cursor-not-allowed bg-slate-100/60 dark:bg-[#181C24]/70'
-                    : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
+                    ? 'cursor-not-allowed bg-[#EAE8E1]/55 dark:bg-[#1B1F1D]/70'
+                    : 'hover:bg-[#E6F2EC]/70 dark:hover:bg-[#0F7652]/20'
                 "
                 :style="{ height: `${DESKTOP_ROW_HEIGHT}px` }"
                 @click="emit('selectSlot', { chargerId: ch.id, dateIso: selectedDate, hhmm: slot })"
@@ -400,8 +400,8 @@ onMounted(() => {
                 :class="[
                   item.compact ? 'flex-row items-center justify-between gap-1 py-0.5' : 'flex-col justify-between py-1',
                   item.reservation.isMine
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-100'
-                    : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-[#1E232D] dark:text-slate-300',
+                    ? 'border-[#0F7652] bg-[#E6F2EC] text-[#0B3D2B] dark:border-[#22A876] dark:bg-[#0F7652]/30 dark:text-[#D1FAE5]'
+                    : 'border-[#C4C0B6] bg-[#EAE8E1] text-[#5C5A54] dark:border-[#343B37] dark:bg-[#1F2421] dark:text-[#B6BAB4]',
                 ]"
                 :style="{ top: `${item.topPx}px`, height: `${item.heightPx}px` }"
               >
@@ -416,7 +416,7 @@ onMounted(() => {
                     :disabled="cancellingId === item.reservation.id"
                     :title="t('reservations.cancel')"
                     :aria-label="t('reservations.cancel')"
-                    class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                    class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#FDFCFA] text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
                     @click.stop="emit('cancelReservation', item.reservation.id)"
                   >
                     <X class="h-3 w-3" />
@@ -435,7 +435,7 @@ onMounted(() => {
                       :disabled="cancellingId === item.reservation.id"
                       :title="t('reservations.cancel')"
                       :aria-label="t('reservations.cancel')"
-                      class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                      class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#FDFCFA] text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#141715] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
                       @click.stop="emit('cancelReservation', item.reservation.id)"
                     >
                       <X class="h-3 w-3" />
@@ -450,7 +450,7 @@ onMounted(() => {
             <!-- Current local time indicator -->
             <div
               v-if="desktopNowLineTopPx !== null"
-              class="pointer-events-none absolute right-0 left-16 z-20 border-t-2 border-rose-500"
+              class="pointer-events-none absolute right-0 left-16 z-20 border-t-2 border-rose-600"
               :style="{ top: `${desktopNowLineTopPx}px` }"
             />
           </div>
