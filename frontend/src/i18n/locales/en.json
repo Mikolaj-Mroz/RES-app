@@ -70,7 +70,9 @@
     "cancelling": "Cancelling…",
     "estimatedEnd": "Ends at",
     "loadingChargers": "Loading chargers…",
-    "loadingCalendar": "Refreshing schedule…"
+    "loadingCalendar": "Refreshing schedule…",
+    "allChargersBusy": "All chargers are already booked during this optimal window. Try another time slot or duration.",
+    "chargerBusyTag": "Occupied"
   },
   "fuels": {
     "wind": "Wind",

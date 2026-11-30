@@ -16,6 +16,9 @@ export interface OptimalPrefillPayload {
   seq: number
   startTime: string
   durationHours: number
+  suggestedChargerId?: string | null
+  busyChargerIds?: string[]
+  allChargersBusy?: boolean
 }
 
 export interface CalendarSlotPayload {
@@ -27,6 +30,7 @@ export interface CalendarSlotPayload {
 
 const props = defineProps<{
   chargers: Charger[]
+  activeReservations?: Reservation[]
   timezone: string
   optimalPrefill: OptimalPrefillPayload | null
   calendarSlotSelection: CalendarSlotPayload | null
@@ -72,6 +76,16 @@ watch(
     formErrorKey.value = null
     formCustomError.value = null
     confirmedReservation.value = null
+
+    const busySet = new Set(prefill.busyChargerIds ?? [])
+    if (prefill.allChargersBusy) {
+      formCustomError.value = t('reservations.allChargersBusy')
+    } else if (
+      prefill.suggestedChargerId &&
+      (!selectedChargerId.value || busySet.has(selectedChargerId.value))
+    ) {
+      selectedChargerId.value = prefill.suggestedChargerId
+    }
   }
 )
 
@@ -93,6 +107,32 @@ const computedRange = computed(() => {
   const startMs = zonedLocalToUtcMs(dateIso.value, hhmm.value, props.timezone)
   const endMs = startMs + durationHours.value * 3_600_000
   return { startMs, endMs }
+})
+
+const busyChargerIds = computed<Set<string>>(() => {
+  const busy = new Set<string>()
+  const range = computedRange.value
+  if (!range) return busy
+
+  for (const res of props.activeReservations ?? []) {
+    if (res.status !== 'ACTIVE') continue
+    const resStart = Date.parse(res.startTime)
+    const resEnd = Date.parse(res.endTime)
+    if (resStart < range.endMs && resEnd > range.startMs) {
+      busy.add(res.chargerId)
+    }
+  }
+
+  if (
+    props.optimalPrefill &&
+    Date.parse(props.optimalPrefill.startTime) === range.startMs &&
+    props.optimalPrefill.durationHours === durationHours.value
+  ) {
+    for (const id of props.optimalPrefill.busyChargerIds ?? []) {
+      busy.add(id)
+    }
+  }
+  return busy
 })
 
 const formattedEndPreview = computed(() => {
@@ -164,6 +204,7 @@ async function handleSubmit(): Promise<void> {
       >
         <option v-for="c in chargers" :key="c.id" :value="c.id">
           {{ c.code }} · {{ c.name }} ({{ c.powerKw }} kW · {{ c.connectorType }}) — {{ c.location }}
+          {{ busyChargerIds.has(c.id) ? ` [${t('reservations.chargerBusyTag')}]` : '' }}
         </option>
       </select>
     </div>

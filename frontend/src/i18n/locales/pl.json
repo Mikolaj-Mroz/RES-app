@@ -70,7 +70,9 @@
     "cancelling": "Anulowanie…",
     "estimatedEnd": "Koniec o",
     "loadingChargers": "Ładowanie ładowarek…",
-    "loadingCalendar": "Odświeżanie harmonogramu…"
+    "loadingCalendar": "Odświeżanie harmonogramu…",
+    "allChargersBusy": "Wszystkie ładowarki są już zajęte w tym optymalnym oknie. Wybierz inny termin lub długość ładowania.",
+    "chargerBusyTag": "Zajęta"
   },
   "fuels": {
     "wind": "Wiatr",

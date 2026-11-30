@@ -150,13 +150,40 @@ function handleDurationChange(hours: number): void {
   void loadOptimalWindow(hours)
 }
 
-function handleBookWindow(prefill: OptimalBookingPrefill): void {
-  prefillSeq += 1
-  optimalPrefill.value = { seq: prefillSeq, ...prefill }
+async function handleBookWindow(prefill: OptimalBookingPrefill): Promise<void> {
   const targetDate = toLocalDateKey(prefill.startTime, timezone.value)
   if (targetDate !== selectedCalendarDate.value) {
     selectedCalendarDate.value = targetDate
     void loadCalendarReservations()
+  }
+
+  let busyChargerIds: string[] = []
+  let suggestedChargerId: string | null = null
+  let allChargersBusy = false
+
+  try {
+    const endIso = new Date(
+      Date.parse(prefill.startTime) + prefill.durationHours * 3_600_000
+    ).toISOString()
+    const overlapping = await fetchCalendarReservations(prefill.startTime, endIso)
+    const busySet = new Set(
+      overlapping.filter((r) => r.status === 'ACTIVE').map((r) => r.chargerId)
+    )
+    busyChargerIds = Array.from(busySet)
+    const firstFree = chargers.value.find((c) => !busySet.has(c.id))
+    suggestedChargerId = firstFree?.id ?? null
+    allChargersBusy = chargers.value.length > 0 && !firstFree
+  } catch {
+    // Fall back to time/duration pre-fill if availability lookup fails
+  }
+
+  prefillSeq += 1
+  optimalPrefill.value = {
+    seq: prefillSeq,
+    ...prefill,
+    suggestedChargerId,
+    busyChargerIds,
+    allChargersBusy,
   }
   document.getElementById('reservations')?.scrollIntoView({ behavior: 'smooth' })
 }
@@ -258,6 +285,7 @@ onMounted(() => {
           <div class="space-y-6 lg:col-span-5">
             <ReservationForm
               :chargers="chargers"
+              :active-reservations="calendarReservations"
               :timezone="timezone"
               :optimal-prefill="optimalPrefill"
               :calendar-slot-selection="calendarSlotSelection"
