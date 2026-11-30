@@ -60,6 +60,19 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
     @Query("""
             SELECT r
             FROM ReservationEntity r
+            WHERE r.charger.id = :chargerId
+              AND r.status = com.codibly.evcharging.reservation.ReservationStatus.ACTIVE
+              AND r.startTime < :to
+              AND r.endTime > :from
+            """)
+    List<ReservationEntity> findActiveForChargerOverlappingRange(
+            @Param("chargerId") UUID chargerId,
+            @Param("from") Instant from,
+            @Param("to") Instant to);
+
+    @Query("""
+            SELECT r
+            FROM ReservationEntity r
             JOIN FETCH r.charger
             WHERE r.id = :id
             """)

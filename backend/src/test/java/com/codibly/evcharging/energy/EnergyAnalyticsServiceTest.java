@@ -2,13 +2,19 @@ package com.codibly.evcharging.energy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.codibly.evcharging.charger.ChargerEntity;
+import com.codibly.evcharging.charger.ChargerRepository;
 import com.codibly.evcharging.energy.dto.EnergyMixResponse;
 import com.codibly.evcharging.energy.dto.OptimalWindowResponse;
 import com.codibly.evcharging.exception.BadRequestException;
 import com.codibly.evcharging.exception.ServiceUnavailableException;
+import com.codibly.evcharging.reservation.ReservationEntity;
+import com.codibly.evcharging.reservation.ReservationRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -18,6 +24,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class EnergyAnalyticsServiceTest {
@@ -128,6 +135,40 @@ class EnergyAnalyticsServiceTest {
                 .isInstanceOf(ServiceUnavailableException.class)
                 .extracting("code")
                 .isEqualTo("INSUFFICIENT_FORECAST_DATA");
+    }
+
+    @Test
+    void shouldSkipBookedSlotsWhenChargerIdIsProvided() {
+        ForecastCacheService cacheService = mock(ForecastCacheService.class);
+        ChargerRepository chargerRepo = mock(ChargerRepository.class);
+        ReservationRepository reservationRepo = mock(ReservationRepository.class);
+        Instant now = Instant.parse("2026-11-26T10:00:00Z");
+        UUID chargerId = UUID.fromString("11111111-1111-4111-8111-111111111101");
+
+        EnergyAnalyticsService service = new EnergyAnalyticsService(
+                cacheService, chargerRepo, reservationRepo, Clock.fixed(now, ZoneOffset.UTC));
+
+        List<GenerationInterval> slots = new ArrayList<>();
+        // Best window 11:00-13:00 (90%) -> will be blocked by an active booking
+        slots.addAll(contiguousSlots(Instant.parse("2026-11-26T11:00:00Z"), 4, 90.0));
+        // Second-best window 13:00-15:00 (75%) -> free!
+        slots.addAll(contiguousSlots(Instant.parse("2026-11-26T13:00:00Z"), 4, 75.0));
+
+        ChargerEntity charger = new ChargerEntity(chargerId, "CHG-01", "Bay #1", "London", 150, "CCS2");
+        ReservationEntity existing = new ReservationEntity(
+                UUID.randomUUID(), charger, UUID.randomUUID(),
+                Instant.parse("2026-11-26T11:00:00Z"), Instant.parse("2026-11-26T13:00:00Z"), 2, now);
+
+        when(cacheService.getForecast()).thenReturn(new ForecastSnapshot(slots, now, false));
+        when(chargerRepo.existsById(chargerId)).thenReturn(true);
+        when(reservationRepo.findActiveForChargerOverlappingRange(eq(chargerId), any(), any()))
+                .thenReturn(List.of(existing));
+
+        OptimalWindowResponse optimal = service.findOptimalWindow(2, chargerId);
+
+        assertThat(optimal.startTime()).isEqualTo(Instant.parse("2026-11-26T13:00:00Z"));
+        assertThat(optimal.endTime()).isEqualTo(Instant.parse("2026-11-26T15:00:00Z"));
+        assertThat(optimal.cleanEnergyPercentage()).isEqualTo(75.0);
     }
 
     private List<GenerationInterval> contiguousSlots(Instant start, int count, double cleanPct) {

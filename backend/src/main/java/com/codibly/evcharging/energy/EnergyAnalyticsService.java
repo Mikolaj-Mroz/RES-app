@@ -1,11 +1,16 @@
 package com.codibly.evcharging.energy;
 
+import com.codibly.evcharging.charger.ChargerRepository;
 import com.codibly.evcharging.energy.dto.DayEnergyMix;
 import com.codibly.evcharging.energy.dto.EnergyMixResponse;
 import com.codibly.evcharging.energy.dto.ForecastPoint;
 import com.codibly.evcharging.energy.dto.OptimalWindowResponse;
 import com.codibly.evcharging.exception.BadRequestException;
+import com.codibly.evcharging.exception.ConflictException;
+import com.codibly.evcharging.exception.ResourceNotFoundException;
 import com.codibly.evcharging.exception.ServiceUnavailableException;
+import com.codibly.evcharging.reservation.ReservationEntity;
+import com.codibly.evcharging.reservation.ReservationRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -21,6 +26,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -31,11 +38,24 @@ public class EnergyAnalyticsService {
     private static final double TIE_EPSILON = 1e-9;
 
     private final ForecastCacheService forecastCacheService;
+    private final ChargerRepository chargerRepository;
+    private final ReservationRepository reservationRepository;
     private final Clock clock;
 
-    public EnergyAnalyticsService(ForecastCacheService forecastCacheService, Clock clock) {
+    @Autowired
+    public EnergyAnalyticsService(
+            ForecastCacheService forecastCacheService,
+            ChargerRepository chargerRepository,
+            ReservationRepository reservationRepository,
+            Clock clock) {
         this.forecastCacheService = forecastCacheService;
+        this.chargerRepository = chargerRepository;
+        this.reservationRepository = reservationRepository;
         this.clock = clock;
+    }
+
+    EnergyAnalyticsService(ForecastCacheService forecastCacheService, Clock clock) {
+        this(forecastCacheService, null, null, clock);
     }
 
     public EnergyMixResponse getEnergyMix(String timezoneParam) {
@@ -98,6 +118,10 @@ public class EnergyAnalyticsService {
     }
 
     public OptimalWindowResponse findOptimalWindow(int durationHours) {
+        return findOptimalWindow(durationHours, null);
+    }
+
+    public OptimalWindowResponse findOptimalWindow(int durationHours, UUID chargerId) {
         if (durationHours < 1 || durationHours > 6) {
             throw new BadRequestException(
                     "INVALID_DURATION",
@@ -105,11 +129,20 @@ public class EnergyAnalyticsService {
             );
         }
 
-        ForecastSnapshot snapshot = forecastCacheService.getForecast();
         Instant now = clock.instant();
         Instant nextSlotStart = ceilToStrictFutureHalfHour(now);
         Instant horizonEnd = nextSlotStart.plus(Duration.ofHours(48));
 
+        List<ReservationEntity> activeBookings = List.of();
+        if (chargerId != null) {
+            if (chargerRepository == null || reservationRepository == null || !chargerRepository.existsById(chargerId)) {
+                throw new ResourceNotFoundException("CHARGER_NOT_FOUND", "Charger not found.");
+            }
+            activeBookings = reservationRepository.findActiveForChargerOverlappingRange(
+                    chargerId, nextSlotStart, horizonEnd);
+        }
+
+        ForecastSnapshot snapshot = forecastCacheService.getForecast();
         List<GenerationInterval> candidates = snapshot.intervals().stream()
                 .filter(slot -> Duration.between(slot.from(), slot.to()).toMinutes() == 30)
                 .filter(slot -> slot.from().isAfter(now) && !slot.to().isAfter(horizonEnd))
@@ -123,6 +156,7 @@ public class EnergyAnalyticsService {
             );
         }
 
+        boolean sawContiguousWindow = false;
         boolean found = false;
         Instant bestStart = null;
         Instant bestEnd = null;
@@ -132,6 +166,13 @@ public class EnergyAnalyticsService {
             if (!isContiguous(candidates, i, requiredSlots)) {
                 continue;
             }
+            sawContiguousWindow = true;
+            Instant windowStart = candidates.get(i).from();
+            Instant windowEnd = candidates.get(i + requiredSlots - 1).to();
+            if (!activeBookings.isEmpty() && overlapsAny(activeBookings, windowStart, windowEnd)) {
+                continue;
+            }
+
             double sum = 0.0;
             for (int j = 0; j < requiredSlots; j++) {
                 sum += candidates.get(i + j).cleanEnergyPercentage();
@@ -140,12 +181,18 @@ public class EnergyAnalyticsService {
             if (!found || avg > bestAvg + TIE_EPSILON) {
                 found = true;
                 bestAvg = avg;
-                bestStart = candidates.get(i).from();
-                bestEnd = candidates.get(i + requiredSlots - 1).to();
+                bestStart = windowStart;
+                bestEnd = windowEnd;
             }
         }
 
         if (!found) {
+            if (chargerId != null && sawContiguousWindow) {
+                throw new ConflictException(
+                        "NO_AVAILABLE_OPTIMAL_WINDOW",
+                        "No free contiguous charging window is available for this charger in the next 48 hours."
+                );
+            }
             throw new ServiceUnavailableException(
                     "INSUFFICIENT_FORECAST_DATA",
                     "Insufficient contiguous forecast data for a " + durationHours + "-hour charging window."
@@ -159,6 +206,15 @@ public class EnergyAnalyticsService {
                 round2(bestAvg),
                 snapshot.staleData()
         );
+    }
+
+    private boolean overlapsAny(List<ReservationEntity> bookings, Instant windowStart, Instant windowEnd) {
+        for (ReservationEntity booking : bookings) {
+            if (booking.getStartTime().isBefore(windowEnd) && booking.getEndTime().isAfter(windowStart)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private DayEnergyMix summarizeDay(
