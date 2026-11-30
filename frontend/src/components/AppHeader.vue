@@ -60,11 +60,11 @@ function switchLocale(next: AppLocale): void {
         >
           <button
             type="button"
-            class="min-h-9 min-w-9 rounded px-2 py-1 transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+            class="min-h-10 min-w-10 rounded px-2 py-1 transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
             :class="
               locale === 'en'
                 ? 'bg-white text-slate-900 shadow-2xs dark:bg-[#222733] dark:text-white'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
             "
             @click="switchLocale('en')"
           >
@@ -72,11 +72,11 @@ function switchLocale(next: AppLocale): void {
           </button>
           <button
             type="button"
-            class="min-h-9 min-w-9 rounded px-2 py-1 transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+            class="min-h-10 min-w-10 rounded px-2 py-1 transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
             :class="
               locale === 'pl'
                 ? 'bg-white text-slate-900 shadow-2xs dark:bg-[#222733] dark:text-white'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
             "
             @click="switchLocale('pl')"
           >
@@ -108,7 +108,7 @@ function switchLocale(next: AppLocale): void {
         </span>
         <button
           type="button"
-          class="min-h-9 shrink-0 rounded-md border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 transition-colors duration-150 ease-out hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:border-amber-700 dark:bg-amber-900/50 dark:text-amber-100 dark:hover:bg-amber-900"
+          class="min-h-10 shrink-0 rounded-md border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 transition-colors duration-150 ease-out hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:border-amber-700 dark:bg-amber-900/50 dark:text-amber-100 dark:hover:bg-amber-900"
           @click="emit('retry')"
         >
           {{ t('app.retry') }}

@@ -81,10 +81,12 @@ const chartOptions: ChartOptions<'doughnut'> = {
 </script>
 
 <template>
-  <article
-    class="flex flex-col p-4 sm:p-5"
-    :class="day.cleanestDay ? 'border-t-2 border-t-emerald-600 dark:border-t-emerald-500' : ''"
-  >
+  <article class="relative flex flex-col p-4 sm:p-5">
+    <div
+      v-if="day.cleanestDay"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-emerald-600 dark:bg-emerald-500"
+    />
     <div class="flex items-start justify-between gap-2">
       <div>
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ relativeTitle }}</h3>

@@ -133,7 +133,7 @@ function exportCsv(): void {
           <p class="font-mono text-xs font-medium tabular-nums text-slate-800 dark:text-slate-200">
             {{ formatSlotDateTime(item.startTime, locale, timezone) }} →
             {{ formatSlotDateTime(item.endTime, locale, timezone) }}
-            <span class="text-slate-500">({{ t('optimal.hoursShort', { n: item.durationHours }) }})</span>
+            <span class="text-slate-500 dark:text-slate-400">({{ t('optimal.hoursShort', { n: item.durationHours }) }})</span>
           </p>
         </div>
 

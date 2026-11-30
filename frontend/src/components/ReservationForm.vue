@@ -266,7 +266,7 @@ async function handleSubmit(): Promise<void> {
             v-for="qd in quickDays"
             :key="qd.dateIso"
             type="button"
-            class="min-h-8 rounded border px-2 py-0.5 text-[11px] font-semibold transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+            class="min-h-10 rounded border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
             :class="
               dateIso === qd.dateIso
                 ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
@@ -341,7 +341,7 @@ async function handleSubmit(): Promise<void> {
         data-testid="booking-window-summary"
         class="rounded-md bg-slate-100/70 px-3 py-2.5 text-xs dark:bg-[#181C24]"
       >
-        <span class="font-medium text-slate-500 dark:text-slate-400">
+        <span class="font-medium text-slate-600 dark:text-slate-400">
           {{ t('reservations.summaryLabel') }}:
         </span>
         <p class="mt-0.5 font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">

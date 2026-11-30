@@ -12,7 +12,8 @@ import {
   zonedLocalToUtcMs,
 } from '../utils/time'
 
-const ROW_HEIGHT = 32
+const DESKTOP_ROW_HEIGHT = 32
+const MOBILE_ROW_HEIGHT = 36
 
 const props = defineProps<{
   chargers: Charger[]
@@ -54,20 +55,27 @@ const dayBounds = computed(() => {
   return { startMs, endMs }
 })
 
-const nowLineTopPx = computed(() => {
+const desktopNowLineTopPx = computed(() => {
   const now = Date.now()
   if (now < dayBounds.value.startMs || now >= dayBounds.value.endMs) return null
-  return ((now - dayBounds.value.startMs) / 1_800_000) * ROW_HEIGHT
+  return ((now - dayBounds.value.startMs) / 1_800_000) * DESKTOP_ROW_HEIGHT
+})
+
+const mobileNowLineTopPx = computed(() => {
+  const now = Date.now()
+  if (now < dayBounds.value.startMs || now >= dayBounds.value.endMs) return null
+  return ((now - dayBounds.value.startMs) / 1_800_000) * MOBILE_ROW_HEIGHT
 })
 
 interface PositionedBooking {
   reservation: Reservation
   topPx: number
   heightPx: number
+  compact: boolean
   timeLabel: string
 }
 
-const bookingsByCharger = computed(() => {
+function buildBookingsByCharger(rowHeight: number): Record<string, PositionedBooking[]> {
   const map: Record<string, PositionedBooking[]> = {}
   for (const ch of props.chargers) {
     map[ch.id] = []
@@ -84,18 +92,21 @@ const bookingsByCharger = computed(() => {
     const clippedEnd = Math.min(resEnd, dayBounds.value.endMs)
     if (clippedEnd <= clippedStart) continue
 
-    const topPx = ((clippedStart - dayBounds.value.startMs) / 1_800_000) * ROW_HEIGHT + 2
-    const heightPx = Math.max(26, ((clippedEnd - clippedStart) / 1_800_000) * ROW_HEIGHT - 4)
+    const topPx = ((clippedStart - dayBounds.value.startMs) / 1_800_000) * rowHeight + 2
+    const heightPx = Math.max(28, ((clippedEnd - clippedStart) / 1_800_000) * rowHeight - 4)
     const timeLabel = `${formatSlotTime(res.startTime, locale.value, props.timezone)}–${formatSlotTime(
       res.endTime,
       locale.value,
       props.timezone
     )}`
 
-    list.push({ reservation: res, topPx, heightPx, timeLabel })
+    list.push({ reservation: res, topPx, heightPx, compact: heightPx < 48, timeLabel })
   }
   return map
-})
+}
+
+const desktopBookingsByCharger = computed(() => buildBookingsByCharger(DESKTOP_ROW_HEIGHT))
+const mobileBookingsByCharger = computed(() => buildBookingsByCharger(MOBILE_ROW_HEIGHT))
 
 function isSlotInPast(hhmm: string): boolean {
   return zonedLocalToUtcMs(props.selectedDate, hhmm, props.timezone) <= Date.now()
@@ -110,8 +121,8 @@ function shiftDate(deltaDays: number): void {
 }
 
 onMounted(() => {
-  gridScrollRef.value?.scrollTo?.({ top: 15 * ROW_HEIGHT })
-  mobileScrollRef.value?.scrollTo?.({ top: 15 * ROW_HEIGHT })
+  gridScrollRef.value?.scrollTo?.({ top: 15 * DESKTOP_ROW_HEIGHT })
+  mobileScrollRef.value?.scrollTo?.({ top: 15 * MOBILE_ROW_HEIGHT })
 })
 </script>
 
@@ -126,7 +137,7 @@ onMounted(() => {
           <h3 class="text-base font-bold text-slate-900 dark:text-white">
             {{ t('reservations.calendarTitle') }}
           </h3>
-          <span v-if="loading" class="text-xs text-slate-400">
+          <span v-if="loading" class="text-xs text-slate-500 dark:text-slate-400">
             {{ t('reservations.loadingCalendar') }}
           </span>
         </div>
@@ -211,7 +222,7 @@ onMounted(() => {
           class="relative grid"
           :style="{
             gridTemplateColumns: '56px minmax(0, 1fr)',
-            height: `${48 * ROW_HEIGHT}px`,
+            height: `${48 * MOBILE_ROW_HEIGHT}px`,
           }"
         >
           <div class="border-r border-slate-200 bg-slate-50/60 dark:border-slate-800/80 dark:bg-[#181C24]/40">
@@ -220,7 +231,7 @@ onMounted(() => {
               :key="slot"
               class="flex items-start justify-end border-b border-slate-100 pr-2 pt-1 font-mono text-[11px] tabular-nums dark:border-slate-800/60"
               :class="slot.endsWith(':00') ? 'font-semibold text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-600'"
-              :style="{ height: `${ROW_HEIGHT}px` }"
+              :style="{ height: `${MOBILE_ROW_HEIGHT}px` }"
             >
               {{ slot.endsWith(':00') ? slot : '' }}
             </div>
@@ -238,45 +249,67 @@ onMounted(() => {
                   ? 'cursor-not-allowed bg-slate-100/60 dark:bg-[#181C24]/70'
                   : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
               "
-              :style="{ height: `${ROW_HEIGHT}px` }"
+              :style="{ height: `${MOBILE_ROW_HEIGHT}px` }"
               @click="emit('selectSlot', { chargerId: activeMobileCharger.id, dateIso: selectedDate, hhmm: slot })"
             />
 
             <div
-              v-for="item in bookingsByCharger[activeMobileCharger.id] ?? []"
+              v-for="item in mobileBookingsByCharger[activeMobileCharger.id] ?? []"
               :key="item.reservation.id"
-              class="absolute inset-x-1.5 z-10 flex flex-col justify-between overflow-hidden rounded-md border px-2.5 py-1 text-xs"
-              :class="
+              class="absolute inset-x-1.5 z-10 flex overflow-hidden rounded-md border px-2.5 text-xs"
+              :class="[
+                item.compact ? 'flex-row items-center justify-between gap-2 py-0.5' : 'flex-col justify-between py-1',
                 item.reservation.isMine
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-100'
-                  : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-[#1E232D] dark:text-slate-300'
-              "
+                  : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-[#1E232D] dark:text-slate-300',
+              ]"
               :style="{ top: `${item.topPx}px`, height: `${item.heightPx}px` }"
             >
-              <div class="flex items-start justify-between gap-1">
-                <span class="inline-flex items-center gap-1 truncate font-semibold">
+              <template v-if="item.compact">
+                <span class="inline-flex min-w-0 items-center gap-1.5 truncate font-semibold">
                   <Lock v-if="!item.reservation.isMine" class="h-3 w-3 shrink-0 opacity-75" />
-                  {{ item.reservation.isMine ? t('reservations.yours') : t('reservations.occupied') }}
+                  <span class="truncate">{{ item.reservation.isMine ? t('reservations.yours') : t('reservations.occupied') }}</span>
+                  <span class="font-mono text-[11px] font-medium tabular-nums opacity-85">{{ item.timeLabel }}</span>
                 </span>
                 <button
                   v-if="item.reservation.isMine"
                   type="button"
                   :disabled="cancellingId === item.reservation.id"
-                  class="inline-flex shrink-0 items-center gap-0.5 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300"
+                  :title="t('reservations.cancel')"
+                  :aria-label="t('reservations.cancel')"
+                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-white px-2 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300"
                   @click.stop="emit('cancelReservation', item.reservation.id)"
                 >
                   <X class="h-3 w-3" />
-                  {{ t('reservations.cancel') }}
+                  <span>{{ t('reservations.cancel') }}</span>
                 </button>
-              </div>
-              <span class="font-mono text-[11px] tabular-nums opacity-85">{{ item.timeLabel }}</span>
+              </template>
+              <template v-else>
+                <div class="flex items-start justify-between gap-1">
+                  <span class="inline-flex items-center gap-1 truncate font-semibold">
+                    <Lock v-if="!item.reservation.isMine" class="h-3 w-3 shrink-0 opacity-75" />
+                    {{ item.reservation.isMine ? t('reservations.yours') : t('reservations.occupied') }}
+                  </span>
+                  <button
+                    v-if="item.reservation.isMine"
+                    type="button"
+                    :disabled="cancellingId === item.reservation.id"
+                    class="inline-flex min-h-7 shrink-0 items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300"
+                    @click.stop="emit('cancelReservation', item.reservation.id)"
+                  >
+                    <X class="h-3 w-3" />
+                    {{ t('reservations.cancel') }}
+                  </button>
+                </div>
+                <span class="font-mono text-[11px] tabular-nums opacity-85">{{ item.timeLabel }}</span>
+              </template>
             </div>
           </div>
 
           <div
-            v-if="nowLineTopPx !== null"
+            v-if="mobileNowLineTopPx !== null"
             class="pointer-events-none absolute right-0 left-14 z-20 border-t-2 border-rose-500"
-            :style="{ top: `${nowLineTopPx}px` }"
+            :style="{ top: `${mobileNowLineTopPx}px` }"
           />
         </div>
       </div>
@@ -290,7 +323,7 @@ onMounted(() => {
           class="grid border-b border-slate-200 bg-slate-50/80 dark:border-slate-800/80 dark:bg-[#181C24]/60"
           :style="{ gridTemplateColumns: `64px repeat(${Math.max(chargers.length, 1)}, minmax(0, 1fr))` }"
         >
-          <div class="border-r border-slate-200 p-2 text-center text-[11px] font-semibold text-slate-400 dark:border-slate-800/80">
+          <div class="border-r border-slate-200 p-2 text-center text-[11px] font-semibold text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
             {{ timezone.split('/').pop()?.replace('_', ' ') }}
           </div>
           <div
@@ -321,7 +354,7 @@ onMounted(() => {
             class="relative grid"
             :style="{
               gridTemplateColumns: `64px repeat(${Math.max(chargers.length, 1)}, minmax(0, 1fr))`,
-              height: `${48 * ROW_HEIGHT}px`,
+              height: `${48 * DESKTOP_ROW_HEIGHT}px`,
             }"
           >
             <!-- Time axis -->
@@ -331,7 +364,7 @@ onMounted(() => {
                 :key="slot"
                 class="flex items-start justify-end border-b border-slate-100 pr-2 pt-1 font-mono text-[11px] tabular-nums dark:border-slate-800/60"
                 :class="slot.endsWith(':00') ? 'font-semibold text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-600'"
-                :style="{ height: `${ROW_HEIGHT}px` }"
+                :style="{ height: `${DESKTOP_ROW_HEIGHT}px` }"
               >
                 {{ slot.endsWith(':00') ? slot : '' }}
               </div>
@@ -355,47 +388,70 @@ onMounted(() => {
                     ? 'cursor-not-allowed bg-slate-100/60 dark:bg-[#181C24]/70'
                     : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
                 "
-                :style="{ height: `${ROW_HEIGHT}px` }"
+                :style="{ height: `${DESKTOP_ROW_HEIGHT}px` }"
                 @click="emit('selectSlot', { chargerId: ch.id, dateIso: selectedDate, hhmm: slot })"
               />
 
               <!-- Active reservation blocks -->
               <div
-                v-for="item in bookingsByCharger[ch.id] ?? []"
+                v-for="item in desktopBookingsByCharger[ch.id] ?? []"
                 :key="item.reservation.id"
-                class="absolute inset-x-1 z-10 flex flex-col justify-between overflow-hidden rounded-md border px-2 py-1 text-xs"
-                :class="
+                class="absolute inset-x-1 z-10 flex overflow-hidden rounded-md border px-2 text-xs"
+                :class="[
+                  item.compact ? 'flex-row items-center justify-between gap-1 py-0.5' : 'flex-col justify-between py-1',
                   item.reservation.isMine
                     ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-100'
-                    : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-[#1E232D] dark:text-slate-300'
-                "
+                    : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-[#1E232D] dark:text-slate-300',
+                ]"
                 :style="{ top: `${item.topPx}px`, height: `${item.heightPx}px` }"
               >
-                <div class="flex items-start justify-between gap-1">
-                  <span class="inline-flex items-center gap-1 truncate font-semibold">
+                <template v-if="item.compact">
+                  <span class="inline-flex min-w-0 items-center gap-1 truncate font-mono text-[11px] font-semibold tabular-nums">
                     <Lock v-if="!item.reservation.isMine" class="h-3 w-3 shrink-0 opacity-75" />
-                    {{ item.reservation.isMine ? t('reservations.yours') : t('reservations.occupied') }}
+                    <span class="truncate">{{ item.timeLabel }}</span>
                   </span>
                   <button
                     v-if="item.reservation.isMine"
                     type="button"
                     :disabled="cancellingId === item.reservation.id"
-                    class="inline-flex shrink-0 items-center gap-0.5 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                    :title="t('reservations.cancel')"
+                    :aria-label="t('reservations.cancel')"
+                    class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
                     @click.stop="emit('cancelReservation', item.reservation.id)"
                   >
                     <X class="h-3 w-3" />
-                    {{ t('reservations.cancel') }}
+                    <span class="sr-only">{{ t('reservations.cancel') }}</span>
                   </button>
-                </div>
-                <span class="font-mono text-[11px] tabular-nums opacity-85">{{ item.timeLabel }}</span>
+                </template>
+                <template v-else>
+                  <div class="flex items-start justify-between gap-1">
+                    <span class="inline-flex min-w-0 items-center gap-1 truncate font-semibold">
+                      <Lock v-if="!item.reservation.isMine" class="h-3 w-3 shrink-0 opacity-75" />
+                      <span class="truncate">{{ item.reservation.isMine ? t('reservations.yours') : t('reservations.occupied') }}</span>
+                    </span>
+                    <button
+                      v-if="item.reservation.isMine"
+                      type="button"
+                      :disabled="cancellingId === item.reservation.id"
+                      :title="t('reservations.cancel')"
+                      :aria-label="t('reservations.cancel')"
+                      class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-[#12151B] dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                      @click.stop="emit('cancelReservation', item.reservation.id)"
+                    >
+                      <X class="h-3 w-3" />
+                      <span class="sr-only">{{ t('reservations.cancel') }}</span>
+                    </button>
+                  </div>
+                  <span class="font-mono text-[11px] tabular-nums opacity-85">{{ item.timeLabel }}</span>
+                </template>
               </div>
             </div>
 
             <!-- Current local time indicator -->
             <div
-              v-if="nowLineTopPx !== null"
+              v-if="desktopNowLineTopPx !== null"
               class="pointer-events-none absolute right-0 left-16 z-20 border-t-2 border-rose-500"
-              :style="{ top: `${nowLineTopPx}px` }"
+              :style="{ top: `${desktopNowLineTopPx}px` }"
             />
           </div>
         </div>

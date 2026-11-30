@@ -29,8 +29,14 @@ const { t } = useI18n()
     >
       <div v-for="n in 3" :key="n" class="space-y-4 p-4 sm:p-5">
         <div class="h-4 w-28 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
-        <div class="mx-auto h-32 w-32 animate-pulse rounded-full bg-slate-100 dark:bg-[#181C24]" />
-        <div class="space-y-2">
+        <div class="flex items-center gap-4">
+          <div class="h-24 w-24 shrink-0 animate-pulse rounded-full bg-slate-100 dark:bg-[#181C24]" />
+          <div class="space-y-2">
+            <div class="h-3 w-20 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
+            <div class="h-6 w-16 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
+          </div>
+        </div>
+        <div class="space-y-2 pt-2">
           <div class="h-3 w-full animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
           <div class="h-3 w-5/6 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
         </div>
@@ -53,6 +59,13 @@ const { t } = useI18n()
       >
         {{ t('app.retry') }}
       </button>
+    </div>
+
+    <div
+      v-else-if="days.length === 0"
+      class="rounded-lg border border-slate-200 bg-white px-4 py-6 text-sm text-slate-500 dark:border-slate-800/80 dark:bg-[#12151B] dark:text-slate-400"
+    >
+      {{ t('mix.noData') }}
     </div>
 
     <div

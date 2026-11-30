@@ -173,6 +173,10 @@ function onChargerChange(event: Event): void {
           <ArrowRight class="h-4 w-4" />
         </button>
       </div>
+
+      <p v-else class="text-xs text-slate-500 dark:text-slate-400">
+        {{ t('mix.noData') }}
+      </p>
     </div>
   </section>
 </template>

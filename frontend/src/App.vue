@@ -327,12 +327,33 @@ onMounted(() => {
 
     <main class="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:px-6 sm:py-6">
       <div
-        class="grid divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#12151B]"
+        class="grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#12151B]"
       >
-        <div class="lg:col-span-7">
+        <div class="min-w-0 lg:col-span-7">
           <div v-if="mixLoading && !energyMix" class="space-y-3 p-4 sm:p-5">
             <div class="h-5 w-48 animate-pulse rounded bg-slate-100 dark:bg-[#181C24]" />
             <div class="h-52 w-full animate-pulse rounded-md bg-slate-100 sm:h-60 dark:bg-[#181C24]" />
+          </div>
+          <div v-else-if="mixErrorCode && !energyMix" class="flex h-full flex-col justify-between gap-4 p-4 sm:p-5">
+            <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              {{ t('mix.trendTitle') }}
+            </h2>
+            <div
+              role="alert"
+              class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+            >
+              <span class="inline-flex items-center gap-2 font-medium">
+                <AlertCircle class="h-4 w-4 shrink-0" />
+                {{ t(`errors.${mixErrorCode}`, t('errors.GENERIC')) }}
+              </span>
+              <button
+                type="button"
+                class="min-h-10 rounded-md border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-700 transition-colors duration-150 ease-out hover:bg-rose-100 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none dark:border-rose-800 dark:bg-[#12151B] dark:text-rose-300 dark:hover:bg-rose-950/60"
+                @click="loadEnergyMix"
+              >
+                {{ t('app.retry') }}
+              </button>
+            </div>
           </div>
           <CleanEnergyTrendChart
             v-else-if="energyMix && energyMix.forecastSeries.length > 0"
@@ -340,12 +361,17 @@ onMounted(() => {
             :optimal-window="optimalWindow"
             :timezone="timezone"
           />
-          <div v-else class="flex h-full min-h-48 items-center p-4 text-sm text-slate-500 sm:p-5 dark:text-slate-400">
-            {{ t('mix.noData') }}
+          <div v-else class="flex h-full min-h-48 flex-col justify-between gap-3 p-4 sm:p-5">
+            <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              {{ t('mix.trendTitle') }}
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              {{ t('mix.noData') }}
+            </p>
           </div>
         </div>
 
-        <div class="lg:col-span-5">
+        <div class="min-w-0 lg:col-span-5">
           <OptimalWindowCard
             :duration-hours="selectedDuration"
             :chargers="chargers"
@@ -388,8 +414,8 @@ onMounted(() => {
           <span>{{ t(`errors.${reservationActionError}`, t('errors.GENERIC')) }}</span>
         </div>
 
-        <div class="grid items-start gap-5 lg:grid-cols-12">
-          <div class="space-y-5 lg:col-span-5">
+        <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+          <div class="min-w-0 space-y-5 lg:col-span-5">
             <ReservationForm
               :chargers="chargers"
               :active-reservations="calendarReservations"
@@ -408,7 +434,7 @@ onMounted(() => {
             />
           </div>
 
-          <div class="lg:col-span-7">
+          <div class="min-w-0 lg:col-span-7">
             <ChargerCalendarGrid
               :chargers="chargers"
               :reservations="calendarReservations"
