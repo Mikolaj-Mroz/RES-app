@@ -112,4 +112,22 @@ describe('ChargerCalendarGrid', () => {
       },
     ])
   })
+
+  it('displays the active day label instead of always showing Today when switching days', async () => {
+    const wrapper = mount(ChargerCalendarGrid, {
+      global: { plugins: [i18n] },
+      props: {
+        chargers,
+        reservations: [],
+        selectedDate: '2099-06-15',
+        timezone: 'UTC',
+        loading: false,
+        cancellingId: null,
+      },
+    })
+
+    const label = wrapper.find('[data-testid="calendar-selected-day-label"]')
+    expect(label.text()).not.toBe('Today')
+    expect(label.text()).toContain('Jun')
+  })
 })

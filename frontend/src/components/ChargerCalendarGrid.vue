@@ -108,12 +108,23 @@ function buildBookingsByCharger(rowHeight: number): Record<string, PositionedBoo
 const desktopBookingsByCharger = computed(() => buildBookingsByCharger(DESKTOP_ROW_HEIGHT))
 const mobileBookingsByCharger = computed(() => buildBookingsByCharger(MOBILE_ROW_HEIGHT))
 
+const todayIso = computed(() => toLocalDateKey(new Date().toISOString(), props.timezone))
+
+const isViewingToday = computed(() => props.selectedDate === todayIso.value)
+
+const selectedDayLabel = computed(() => {
+  if (props.selectedDate === todayIso.value) return t('reservations.today')
+  if (props.selectedDate === addDaysToDateIso(todayIso.value, 1)) return t('mix.tomorrow')
+  if (props.selectedDate === addDaysToDateIso(todayIso.value, 2)) return t('mix.dayAfter')
+  return formatLocalDateLabel(props.selectedDate, locale.value)
+})
+
 function isSlotInPast(hhmm: string): boolean {
   return zonedLocalToUtcMs(props.selectedDate, hhmm, props.timezone) <= Date.now()
 }
 
 function goToday(): void {
-  emit('update:selectedDate', toLocalDateKey(new Date().toISOString(), props.timezone))
+  emit('update:selectedDate', todayIso.value)
 }
 
 function shiftDate(deltaDays: number): void {
@@ -167,13 +178,12 @@ onMounted(() => {
           >
             <ChevronLeft class="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            class="min-h-10 rounded px-3 py-1 text-xs font-semibold text-[#171614] transition-colors duration-150 ease-out hover:bg-[#FDFCFA] focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none dark:text-[#F2F1EC] dark:hover:bg-[#262C29]"
-            @click="goToday"
+          <span
+            data-testid="calendar-selected-day-label"
+            class="inline-flex min-h-10 min-w-20 items-center justify-center px-3 py-1 text-xs font-semibold tabular-nums text-[#171614] dark:text-[#F2F1EC]"
           >
-            {{ t('reservations.today') }}
-          </button>
+            {{ selectedDayLabel }}
+          </span>
           <button
             type="button"
             class="inline-flex h-10 w-10 items-center justify-center rounded text-[#5C5A54] transition-colors duration-150 ease-out hover:bg-[#FDFCFA] focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none dark:text-[#9A9E99] dark:hover:bg-[#262C29]"
@@ -184,6 +194,15 @@ onMounted(() => {
           </button>
         </div>
 
+        <button
+          v-if="!isViewingToday"
+          type="button"
+          class="min-h-10 rounded-md border border-[#DFDDD4] bg-[#FDFCFA] px-3 py-1.5 text-xs font-semibold text-[#171614] transition-colors duration-150 ease-out hover:bg-[#EAE8E1]/60 focus-visible:ring-2 focus-visible:ring-[#0F7652] focus-visible:outline-none dark:border-[#262B28] dark:bg-[#141715] dark:text-[#F2F1EC] dark:hover:bg-[#1B1F1D]"
+          @click="goToday"
+        >
+          {{ t('reservations.today') }}
+        </button>
+
         <input
           :value="selectedDate"
           type="date"
@@ -191,9 +210,6 @@ onMounted(() => {
           :aria-label="t('reservations.dateLabel')"
           @input="emit('update:selectedDate', ($event.target as HTMLInputElement).value)"
         />
-        <span class="rounded bg-[#EAE8E1] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#171614] dark:bg-[#1B1F1D] dark:text-[#F2F1EC]">
-          {{ formatLocalDateLabel(selectedDate, locale) }}
-        </span>
       </div>
     </div>
 
